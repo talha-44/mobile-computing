@@ -19,6 +19,10 @@
                 SemanticProperties.HeadingLevel="Level2" />
 
             <Button
+                Text="Start Onboarding"
+                Clicked="OnStartOnboardingClicked" />
+
+            <Button
                 x:Name="CounterBtn"
                 Text="Click me"
                 Clicked="OnCounterClicked"

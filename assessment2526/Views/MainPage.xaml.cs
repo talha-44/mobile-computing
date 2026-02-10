@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using assessment2526.Views;
 
 namespace assessment2526.Views;
 
@@ -13,6 +10,10 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
+    }
+    private async void OnStartOnboardingClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(OnboardingPage));
     }
 
     private void OnCounterClicked(object sender, EventArgs e)
