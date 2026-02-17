@@ -1,14 +1,12 @@
+using assessment2526.ViewModels;
+
 namespace assessment2526.Views;
 
 public partial class OnboardingPage : ContentPage
 {
-    public OnboardingPage()
+    public OnboardingPage(OnboardingViewModel vm)
     {
         InitializeComponent();
-    }
-
-    private async void OnBackClicked(object sender, EventArgs e)
-    {
-        await Shell.Current.GoToAsync("..");
+        BindingContext = vm;
     }
 }

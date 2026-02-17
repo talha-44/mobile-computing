@@ -6,27 +6,24 @@
     Title="Dashboard">
 
     <ScrollView>
-        <VerticalStackLayout Padding="30" Spacing="20">
+        <VerticalStackLayout Padding="30" Spacing="16">
 
             <Label
                 Text="Career Coach"
                 FontSize="24"
-                FontAttributes="Bold"
-                SemanticProperties.HeadingLevel="Level1" />
+                FontAttributes="Bold" />
 
             <Label
-                Text="This is the dashboard page."
-                SemanticProperties.HeadingLevel="Level2" />
+                Text="{Binding WelcomeText}"
+                FontSize="16" />
+
+            <Label
+                Text="{Binding TargetText}"
+                FontSize="16" />
 
             <Button
                 Text="Start Onboarding"
                 Clicked="OnStartOnboardingClicked" />
-
-            <Button
-                x:Name="CounterBtn"
-                Text="Click me"
-                Clicked="OnCounterClicked"
-                SemanticProperties.Hint="Counts how many times the button is pressed" />
 
         </VerticalStackLayout>
     </ScrollView>

@@ -1,19 +1,51 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
+    x:Class="assessment2526.Views.OnboardingPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Class="assessment2526.Views.OnboardingPage"
     Title="Onboarding">
 
-    <VerticalStackLayout Padding="16" Spacing="12">
-        <Label Text="Onboarding"
-               FontSize="24"
-               FontAttributes="Bold" />
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
 
-        <Label Text="This page is working. Next we will connect the ViewModel." />
+            <Label Text="Let's set up your plan"
+                   FontSize="24"
+                   FontAttributes="Bold" />
 
-        <Button Text="Back"
-                Clicked="OnBackClicked" />
-    </VerticalStackLayout>
+            <Entry Placeholder="Full name"
+                   Text="{Binding FullName}" />
+
+            <Label Text="Study year" FontAttributes="Bold" />
+            <Picker Title="Select year"
+                    ItemsSource="{Binding StudyYears}"
+                    SelectedItem="{Binding SelectedStudyYear}" />
+
+            <Label Text="Target role" FontAttributes="Bold" />
+            <Picker Title="Select role"
+                    ItemsSource="{Binding TargetRoles}"
+                    SelectedItem="{Binding SelectedTargetRole}" />
+
+            <Label Text="Hours per week" FontAttributes="Bold" />
+            <HorizontalStackLayout Spacing="12">
+                <Slider Minimum="1"
+                        Maximum="40"
+                        Value="{Binding HoursPerWeek}" />
+                <Label Text="{Binding HoursPerWeek}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Border StrokeThickness="1"
+                    Stroke="Red"
+                    IsVisible="{Binding HasError}">
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="Red"
+                       Padding="10" />
+            </Border>
+
+            <Button Text="Save and continue"
+                    Command="{Binding SaveCommand}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>

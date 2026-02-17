@@ -1,4 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
+using assessment2526.Services;
+using assessment2526.ViewModels;
+using assessment2526.Views;
 
 namespace assessment2526
 {
@@ -15,8 +18,15 @@ namespace assessment2526
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
+            builder.Services.AddSingleton<ProfileStorageService>();
+            builder.Services.AddTransient<OnboardingViewModel>();
+            builder.Services.AddTransient<OnboardingPage>();
+            builder.Services.AddTransient<DashboardViewModel>();
+            builder.Services.AddTransient<MainPage>();
+            builder.Services.AddSingleton<AppShell>();
+
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
 
             return builder.Build();

@@ -1,29 +1,26 @@
-﻿using System;
-using assessment2526.Views;
+﻿using assessment2526.ViewModels;
 
 namespace assessment2526.Views;
 
 public partial class MainPage : ContentPage
 {
-    private int count = 0;
+    private readonly DashboardViewModel _vm;
 
-    public MainPage()
+    public MainPage(DashboardViewModel vm)
     {
         InitializeComponent();
+        _vm = vm;
+        BindingContext = _vm;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _vm.Refresh();
+    }
+
     private async void OnStartOnboardingClicked(object sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(OnboardingPage));
-    }
-
-    private void OnCounterClicked(object sender, EventArgs e)
-    {
-        count++;
-
-        CounterBtn.Text = count == 1
-            ? $"Clicked {count} time"
-            : $"Clicked {count} times";
-
-        SemanticScreenReader.Announce(CounterBtn.Text);
     }
 }
