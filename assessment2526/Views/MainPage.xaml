@@ -13,14 +13,18 @@
                    FontAttributes="Bold"/>
 
             <Label x:Name="WelcomeLbl"
-                   FontSize="16"/>
+       FontSize="16"/>
 
             <Label x:Name="TargetLbl"
-                   FontSize="16"/>
+       FontSize="16"/>
+
+            <Label x:Name="ReadinessLbl"
+       FontSize="16"
+       FontAttributes="Bold"/>
 
             <Label x:Name="SkillGapLbl"
-                   FontSize="16"
-                   TextColor="Red"/>
+       FontSize="16"
+       TextColor="Red"/>
 
             <Button Text="Start Onboarding"
                     Clicked="OnStartOnboardingClicked"/>

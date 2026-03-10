@@ -38,13 +38,21 @@ public partial class MainPage : ContentPage
 
     private void ShowSkillGap(UserProfile profile)
     {
-        var requiredSkills = new List<string>
+        var requiredSkills = RoleSkillsService.GetRequiredSkills(profile.TargetRole);
+
+        if (requiredSkills.Count == 0)
         {
-            "C#",
-            "SQL",
-            "Git",
-            "REST APIs"
-        };
+            SkillGapLbl.Text = "";
+            ReadinessLbl.Text = "";
+            return;
+        }
+
+        int userSkillCount = profile.Skills.Count(skill => requiredSkills.Contains(skill));
+        int totalRequired = requiredSkills.Count;
+
+        int readiness = (int)((double)userSkillCount / totalRequired * 100);
+
+        ReadinessLbl.Text = $"Skill Readiness: {readiness}%";
 
         var missingSkills = requiredSkills
             .Where(skill => !profile.Skills.Contains(skill))
@@ -52,7 +60,7 @@ public partial class MainPage : ContentPage
 
         if (missingSkills.Count == 0)
         {
-            SkillGapLbl.Text = "You have all the core skills!";
+            SkillGapLbl.Text = "You have all the required skills!";
         }
         else
         {
