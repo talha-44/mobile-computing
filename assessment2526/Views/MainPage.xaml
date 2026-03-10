@@ -6,30 +6,29 @@
     Title="Dashboard">
 
     <ScrollView>
-        <VerticalStackLayout Padding="30" Spacing="16">
+        <VerticalStackLayout Padding="30" Spacing="20">
 
-            <Label
-                Text="Career Coach"
-                FontSize="24"
-                FontAttributes="Bold" />
+            <Label Text="Career Coach"
+                   FontSize="24"
+                   FontAttributes="Bold"/>
 
-            <Label
-                Text="{Binding WelcomeText}"
-                FontSize="16" />
+            <Label x:Name="WelcomeLbl"
+                   FontSize="16"/>
 
-            <Label
-                Text="{Binding TargetText}"
-                FontSize="16" />
+            <Label x:Name="TargetLbl"
+                   FontSize="16"/>
 
-            <Button
-                Text="Start Onboarding"
-                Clicked="OnStartOnboardingClicked" />
+            <Label x:Name="SkillGapLbl"
+                   FontSize="16"
+                   TextColor="Red"/>
 
-            <Button
-                Text="Open Skills"
-                Clicked="OnOpenSkillsClicked" />
+            <Button Text="Start Onboarding"
+                    Clicked="OnStartOnboardingClicked"/>
+
+            <Button Text="Open Skills Page"
+                    Clicked="OnOpenSkillsClicked"/>
 
         </VerticalStackLayout>
     </ScrollView>
 
-</ContentPage>
+</ContentPage> 

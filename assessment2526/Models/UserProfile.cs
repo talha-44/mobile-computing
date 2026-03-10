@@ -23,4 +23,3 @@ public class UserProfile
 
     public List<string> Skills { get; set; } = new();
 }
-
