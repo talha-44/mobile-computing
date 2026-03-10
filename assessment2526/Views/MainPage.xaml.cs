@@ -23,4 +23,8 @@ public partial class MainPage : ContentPage
     {
         await Shell.Current.GoToAsync(nameof(OnboardingPage));
     }
+    private async void OnOpenSkillsClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(SkillsPage));
+    }
 }

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="assessment2526.Views.SkillsPage"
+    Title="Skills">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <Label
+                Text="Skills Inventory"
+                FontSize="24"
+                FontAttributes="Bold" />
+
+            <Label
+                Text="Select the skills you currently have."
+                FontSize="14" />
+
+            <CheckBox x:Name="SkillCSharp" />
+            <Label Text="C# / .NET" />
+
+            <CheckBox x:Name="SkillSql" />
+            <Label Text="SQL / Databases" />
+
+            <CheckBox x:Name="SkillGit" />
+            <Label Text="Git / GitHub" />
+
+            <CheckBox x:Name="SkillApi" />
+            <Label Text="REST APIs" />
+
+            <Button
+                Text="Save Skills"
+                Clicked="OnSaveSkillsClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

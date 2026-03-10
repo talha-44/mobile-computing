@@ -20,5 +20,7 @@ public class UserProfile
     public int HoursPerWeek { get; set; } = 5;
 
     public bool IsOnboardingComplete { get; set; } = false;
+
+    public List<string> Skills { get; set; } = new();
 }
 

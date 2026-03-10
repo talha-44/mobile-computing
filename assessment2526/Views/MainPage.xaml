@@ -25,6 +25,10 @@
                 Text="Start Onboarding"
                 Clicked="OnStartOnboardingClicked" />
 
+            <Button
+                Text="Open Skills"
+                Clicked="OnOpenSkillsClicked" />
+
         </VerticalStackLayout>
     </ScrollView>
 

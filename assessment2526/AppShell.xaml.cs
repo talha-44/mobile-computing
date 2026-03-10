@@ -12,5 +12,6 @@ public partial class AppShell : Shell
         Items.Add(new ShellContent { Content = mainPage, Title = "Home", Route = "MainPage" });
 
         Routing.RegisterRoute(nameof(OnboardingPage), typeof(OnboardingPage));
+        Routing.RegisterRoute(nameof(SkillsPage), typeof(SkillsPage));
     }
 }
