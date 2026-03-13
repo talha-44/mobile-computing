@@ -13,7 +13,17 @@ public partial class OnboardingViewModel : ObservableObject
     {
         _storage = storage;
         StudyYears = new List<string> { "1st year", "2nd year", "Final year", "Graduate" };
-        TargetRoles = new List<string> { "Software Engineer", "Data Analyst", "Cybersecurity", "AI/ML", "Product/PM" };
+        TargetRoles = new List<string>
+{
+    "Software Engineer",
+    "Backend Engineer",
+    "Frontend Engineer",
+    "Data Analyst",
+    "Machine Learning Engineer",
+    "AI Engineer",
+    "Cybersecurity Analyst",
+    "Cloud Engineer"
+};
     }
 
     public List<string> StudyYears { get; }
@@ -79,5 +89,19 @@ public partial class OnboardingViewModel : ObservableObject
 
         // Navigate back to dashboard
         await Shell.Current.GoToAsync("..");
+    }
+
+    [RelayCommand]
+    private void IncreaseHours()
+    {
+        if (HoursPerWeek < 40)
+            HoursPerWeek++;
+    }
+
+    [RelayCommand]
+    private void DecreaseHours()
+    {
+        if (HoursPerWeek > 1)
+            HoursPerWeek--;
     }
 }

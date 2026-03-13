@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace assessment2526.Services;
 
-namespace assessment2526.Services;
-
-public class RoleSkillsService
+public static class RoleSkillsService
 {
     public static List<string> GetRequiredSkills(string role)
     {
@@ -14,31 +8,40 @@ public class RoleSkillsService
         {
             "Software Engineer" => new List<string>
             {
-                "C#", "SQL", "Git", "REST APIs"
+                "C#",
+                "SQL",
+                "Git",
+                "APIs",
+                "Data Structures"
             },
 
             "Data Analyst" => new List<string>
             {
-                "Python", "SQL", "Excel", "Data Visualisation"
+                "Python",
+                "SQL",
+                "Excel",
+                "Data Visualisation"
             },
 
-            "Cybersecurity" => new List<string>
+            "AI Engineer" => new List<string>
             {
-                "Networking", "Linux", "Security Fundamentals", "Python"
+                "Python",
+                "Machine Learning",
+                "Deep Learning",
+                "TensorFlow",
+                "Data Processing"
             },
 
-            "AI/ML" => new List<string>
+            "Cybersecurity Analyst" => new List<string>
             {
-                "Python", "Machine Learning", "Statistics", "Data Science"
-            },
-
-            "Product/PM" => new List<string>
-            {
-                "Agile", "Communication", "Roadmapping", "Stakeholder Management"
+                "Networking",
+                "Linux",
+                "Security Tools",
+                "Python",
+                "Threat Analysis"
             },
 
             _ => new List<string>()
         };
     }
 }
-

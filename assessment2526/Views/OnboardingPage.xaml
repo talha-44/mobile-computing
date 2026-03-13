@@ -6,44 +6,93 @@
     Title="Onboarding">
 
     <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="12">
+        <VerticalStackLayout Padding="20" Spacing="18">
 
-            <Label Text="Let's set up your plan"
-                   FontSize="24"
-                   FontAttributes="Bold" />
+            <Label Text="Career Coach Setup"
+                   FontSize="26"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"/>
+
+           
+
+            <Label Text="Personal Information"
+                   FontSize="18"
+                   FontAttributes="Bold"/>
 
             <Entry Placeholder="Full name"
                    Text="{Binding FullName}" />
 
-            <Label Text="Study year" FontAttributes="Bold" />
+            <Label Text="Study year" />
+
             <Picker Title="Select year"
                     ItemsSource="{Binding StudyYears}"
                     SelectedItem="{Binding SelectedStudyYear}" />
 
-            <Label Text="Target role" FontAttributes="Bold" />
-            <Picker Title="Select role"
+           
+
+            <Label Text="Career Goal"
+                   FontSize="18"
+                   FontAttributes="Bold"/>
+
+            <Label Text="Target career"/>
+
+            <Picker Title="Select target career"
                     ItemsSource="{Binding TargetRoles}"
                     SelectedItem="{Binding SelectedTargetRole}" />
 
-            <Label Text="Hours per week" FontAttributes="Bold" />
-            <HorizontalStackLayout Spacing="12">
+
+
+            <Label Text="Hours per week for learning"
+       FontSize="18"
+       FontAttributes="Bold"/>
+
+            <HorizontalStackLayout Spacing="12"
+                       VerticalOptions="Center">
+
+                <Button Text="-"
+            WidthRequest="50"
+            HeightRequest="50"
+            FontSize="22"
+            Command="{Binding DecreaseHoursCommand}" />
+
                 <Slider Minimum="1"
-                        Maximum="40"
-                        Value="{Binding HoursPerWeek}" />
+            Maximum="40"
+            Value="{Binding HoursPerWeek}"
+            HeightRequest="40"
+            HorizontalOptions="FillAndExpand"/>
+
+                <Button Text="+"
+            WidthRequest="50"
+            HeightRequest="50"
+            FontSize="22"
+            Command="{Binding IncreaseHoursCommand}" />
+
                 <Label Text="{Binding HoursPerWeek}"
-                       VerticalOptions="Center" />
+           FontSize="18"
+           WidthRequest="40"
+           HorizontalTextAlignment="Center"
+           VerticalOptions="Center"/>
+
             </HorizontalStackLayout>
 
-            <Border StrokeThickness="1"
-                    Stroke="Red"
+
+
+            <Border Stroke="Red"
+                    StrokeThickness="1"
                     IsVisible="{Binding HasError}">
+
                 <Label Text="{Binding ErrorMessage}"
                        TextColor="Red"
-                       Padding="10" />
+                       Padding="10"/>
+
             </Border>
 
-            <Button Text="Save and continue"
-                    Command="{Binding SaveCommand}" />
+       
+
+            <Button Text="Save and Continue"
+                    Command="{Binding SaveCommand}"
+                    FontAttributes="Bold"
+                    HeightRequest="50"/>
 
         </VerticalStackLayout>
     </ScrollView>
