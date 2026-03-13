@@ -27,6 +27,10 @@ public partial class MainPage : ContentPage
             WelcomeLbl.Text = "Welcome! Please complete onboarding.";
             TargetLbl.Text = "";
             SkillGapLbl.Text = "";
+            ReadinessLbl.Text = "";
+            ReadinessBar.Progress = 0;
+            RecommendationLbl.Text = "";
+            RoadmapLbl.Text = "";
             return;
         }
 
@@ -44,28 +48,60 @@ public partial class MainPage : ContentPage
         {
             SkillGapLbl.Text = "";
             ReadinessLbl.Text = "";
+            RecommendationLbl.Text = "";
             return;
         }
 
-        int userSkillCount = profile.Skills.Count(skill => requiredSkills.Contains(skill));
+        // Calculate readiness percentage
+        int userSkillCount = profile.Skills
+            .Count(userSkill => requiredSkills
+            .Any(req => req.Equals(userSkill, StringComparison.OrdinalIgnoreCase)));
         int totalRequired = requiredSkills.Count;
 
         int readiness = (int)((double)userSkillCount / totalRequired * 100);
 
         ReadinessLbl.Text = $"Skill Readiness: {readiness}%";
+        ReadinessBar.Progress = readiness / 100.0;
 
+        // Find missing skills
         var missingSkills = requiredSkills
-            .Where(skill => !profile.Skills.Contains(skill))
+            .Where(req => !profile.Skills
+            .Any(user => user.Equals(req, StringComparison.OrdinalIgnoreCase)))
             .ToList();
 
         if (missingSkills.Count == 0)
         {
             SkillGapLbl.Text = "You have all the required skills!";
+            RecommendationLbl.Text = "Great! You are ready to start building projects.";
         }
         else
         {
             SkillGapLbl.Text = "Missing skills: " + string.Join(", ", missingSkills);
+
+            RecommendationLbl.Text = $"Recommended next skill: {missingSkills.First()}";
         }
+
+        GenerateRoadmap(missingSkills);
+    }
+    private void GenerateRoadmap(List<string> missingSkills)
+    {
+        if (missingSkills.Count == 0)
+        {
+            RoadmapLbl.Text = "You are ready to start building real projects!";
+            return;
+        }
+
+        var steps = new List<string>();
+
+        int stepNumber = 1;
+
+        foreach (var skill in missingSkills)
+        {
+            steps.Add($"{stepNumber}. Learn {skill}");
+            stepNumber++;
+        }
+
+        RoadmapLbl.Text = string.Join("\n", steps);
     }
 
     private async void OnStartOnboardingClicked(object sender, EventArgs e)
@@ -78,4 +114,3 @@ public partial class MainPage : ContentPage
         await Shell.Current.GoToAsync(nameof(SkillsPage));
     }
 }
-
