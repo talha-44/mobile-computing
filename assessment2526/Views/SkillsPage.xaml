@@ -1,39 +1,45 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage
+<ContentPage 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:assessment2526.ViewModels"
     x:Class="assessment2526.Views.SkillsPage"
-    Title="Skills">
+    x:Name="SkillsPageRoot"
+    Title="Your Skills">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
+    <VerticalStackLayout Padding="20" Spacing="15">
 
-            <Label
-                Text="Skills Inventory"
-                FontSize="24"
-                FontAttributes="Bold" />
+        <Label Text="Select Your Skill Progress"
+               FontSize="20"
+               FontAttributes="Bold"
+               HorizontalOptions="Center"/>
 
-            <Label
-                Text="Select the skills you currently have."
-                FontSize="14" />
+        <!-- Skills List -->
+        <CollectionView ItemsSource="{Binding Skills}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="10" ColumnDefinitions="*,Auto">
 
-            <CheckBox x:Name="SkillCSharp" />
-            <Label Text="C# / .NET" />
+                        <!-- Skill Name -->
+                        <Label Text="{Binding SkillName}"
+                               FontSize="16"
+                               VerticalOptions="Center" />
 
-            <CheckBox x:Name="SkillSql" />
-            <Label Text="SQL / Databases" />
+                        <!-- Status Picker -->
+                        <Picker Grid.Column="1"
+                                ItemsSource="{Binding BindingContext.StatusOptions, Source={x:Reference SkillsPageRoot}}"
+                                SelectedItem="{Binding Status, Mode=TwoWay}"
+                                WidthRequest="140" />
 
-            <CheckBox x:Name="SkillGit" />
-            <Label Text="Git / GitHub" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
 
-            <CheckBox x:Name="SkillApi" />
-            <Label Text="REST APIs" />
+        <!-- Save Button -->
+        <Button Text="Save Skills"
+                Command="{Binding SaveSkillsCommand}" />
 
-            <Button
-                Text="Save Skills"
-                Clicked="OnSaveSkillsClicked" />
-
-        </VerticalStackLayout>
-    </ScrollView>
+    </VerticalStackLayout>
 
 </ContentPage>

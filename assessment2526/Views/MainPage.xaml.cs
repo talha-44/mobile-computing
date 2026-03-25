@@ -1,5 +1,6 @@
 ﻿using assessment2526.Models;
 using assessment2526.Services;
+using CareerCoach.Models;
 
 namespace assessment2526.Views;
 
@@ -31,6 +32,7 @@ public partial class MainPage : ContentPage
             ReadinessBar.Progress = 0;
             RecommendationLbl.Text = "";
             RoadmapLbl.Text = "";
+            ResourcesLbl.Text = "";
             return;
         }
 
@@ -49,40 +51,54 @@ public partial class MainPage : ContentPage
             SkillGapLbl.Text = "";
             ReadinessLbl.Text = "";
             RecommendationLbl.Text = "";
+            ResourcesLbl.Text = "";
             return;
         }
 
-        // Calculate readiness percentage
-        int userSkillCount = profile.Skills
-            .Count(userSkill => requiredSkills
-            .Any(req => req.Equals(userSkill, StringComparison.OrdinalIgnoreCase)));
-        int totalRequired = requiredSkills.Count;
+        // ✅ Get completed skills only
+        var completedSkills = profile.Skills?
+            .Where(s => s.Status == SkillStatus.Completed)
+            .Select(s => s.SkillName)
+            .ToList() ?? new List<string>();
 
-        int readiness = (int)((double)userSkillCount / totalRequired * 100);
+        // ✅ Calculate readiness
+        int matchingSkills = requiredSkills.Count(req =>
+            completedSkills.Any(cs => cs.Equals(req, StringComparison.OrdinalIgnoreCase)));
+
+        int totalRequired = requiredSkills.Count;
+        int readiness = (int)((double)matchingSkills / totalRequired * 100);
 
         ReadinessLbl.Text = $"Skill Readiness: {readiness}%";
         ReadinessBar.Progress = readiness / 100.0;
 
-        // Find missing skills
+        // ✅ Missing skills
         var missingSkills = requiredSkills
-            .Where(req => !profile.Skills
-            .Any(user => user.Equals(req, StringComparison.OrdinalIgnoreCase)))
+            .Where(req => !completedSkills
+            .Any(cs => cs.Equals(req, StringComparison.OrdinalIgnoreCase)))
             .ToList();
 
         if (missingSkills.Count == 0)
         {
             SkillGapLbl.Text = "You have all the required skills!";
             RecommendationLbl.Text = "Great! You are ready to start building projects.";
+            ResourcesLbl.Text = "";
         }
         else
         {
             SkillGapLbl.Text = "Missing skills: " + string.Join(", ", missingSkills);
 
-            RecommendationLbl.Text = $"Recommended next skill: {missingSkills.First()}";
+            var nextSkill = missingSkills.First();
+
+            RecommendationLbl.Text = $"Recommended next skill: {nextSkill}";
+
+            var resources = LearningResourceService.GetResources(nextSkill);
+
+            ResourcesLbl.Text = string.Join("\n• ", resources.Prepend("•"));
         }
 
         GenerateRoadmap(missingSkills);
     }
+
     private void GenerateRoadmap(List<string> missingSkills)
     {
         if (missingSkills.Count == 0)
@@ -92,7 +108,6 @@ public partial class MainPage : ContentPage
         }
 
         var steps = new List<string>();
-
         int stepNumber = 1;
 
         foreach (var skill in missingSkills)

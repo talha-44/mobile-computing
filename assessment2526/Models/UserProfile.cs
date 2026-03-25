@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CareerCoach.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,5 +22,5 @@ public class UserProfile
 
     public bool IsOnboardingComplete { get; set; } = false;
 
-    public List<string> Skills { get; set; } = new();
+    public List<SkillProgress> Skills { get; set; } = new();
 }
