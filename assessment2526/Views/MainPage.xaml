@@ -16,7 +16,6 @@
                    FontAttributes="Bold"
                    TextColor="#111827"/>
 
-            <!-- Profile Card -->
             <Frame BackgroundColor="White"
                    CornerRadius="12"
                    Padding="20"
