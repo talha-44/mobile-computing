@@ -50,7 +50,6 @@ namespace assessment2526.ViewModels
                 }
             }
         }
-
         [RelayCommand]
         private void SaveSkills()
         {
@@ -58,6 +57,15 @@ namespace assessment2526.ViewModels
 
             if (profile == null)
                 return;
+
+            // Track completion timestamps
+            foreach (var skill in Skills)
+            {
+                if (skill.Status == SkillStatus.Completed && skill.CompletedDate == null)
+                {
+                    skill.CompletedDate = DateTime.Now;
+                }
+            }
 
             profile.Skills = Skills.ToList();
 

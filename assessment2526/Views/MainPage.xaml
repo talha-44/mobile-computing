@@ -2,143 +2,158 @@
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:assessment2526.ViewModels"
     x:Class="assessment2526.Views.MainPage"
     Title="Dashboard">
 
     <ScrollView>
 
-        <VerticalStackLayout Padding="20" Spacing="18">
+        <VerticalStackLayout Padding="20" Spacing="20">
 
+        
             <Label Text="Career Coach"
                    FontSize="28"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"/>
 
-            <!-- PROFILE CARD -->
-
-            <Border StrokeThickness="1"
-                    Stroke="#dddddd"
-                    StrokeShape="RoundRectangle 10"
+         
+            <Border Stroke="#dddddd"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
                     Padding="15">
 
-                <VerticalStackLayout>
+                <VerticalStackLayout Spacing="5">
 
-                    <Label Text="Profile"
+                    <Label Text="👤 Profile"
                            FontSize="18"
                            FontAttributes="Bold"/>
 
-                    <Label x:Name="WelcomeLbl"
+                    <Label Text="{Binding WelcomeText}"
                            FontSize="16"/>
 
-                    <Label x:Name="TargetLbl"
+                    <Label Text="{Binding TargetText}"
                            FontSize="16"/>
 
                 </VerticalStackLayout>
 
             </Border>
 
-            <!-- SKILL PROGRESS CARD -->
-
-            <Border StrokeThickness="1"
-                    Stroke="#dddddd"
-                    StrokeShape="RoundRectangle 10"
+            <Border Stroke="#dddddd"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
                     Padding="15">
 
                 <VerticalStackLayout Spacing="10">
 
-                    <Label Text="Skill Progress"
+                    <Label Text="📊 Skill Progress"
                            FontSize="18"
                            FontAttributes="Bold"/>
 
-                    <Label x:Name="ReadinessLbl"
+                    <Label Text="{Binding ReadinessText}"
                            FontAttributes="Bold"/>
 
-                    <ProgressBar x:Name="ReadinessBar"
-                                 HeightRequest="12"
-                                 Progress="0"/>
+                    <ProgressBar Progress="{Binding ReadinessProgress}"
+                                 HeightRequest="12"/>
 
                 </VerticalStackLayout>
 
             </Border>
 
-            <!-- SKILL GAP CARD -->
-
-            <Border StrokeThickness="1"
-                    Stroke="#dddddd"
-                    StrokeShape="RoundRectangle 10"
+            <Border Stroke="#dddddd"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
                     Padding="15">
 
                 <VerticalStackLayout>
 
-                    <Label Text="Skill Gap"
+                    <Label Text="⏱ Time Estimation"
                            FontSize="18"
                            FontAttributes="Bold"/>
 
-                    <Label x:Name="SkillGapLbl"
+                    <Label Text="{Binding EstimatedTimeText}"
+                           FontSize="16"
+                           TextColor="Green"/>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+       
+            <Border Stroke="#dddddd"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <VerticalStackLayout>
+
+                    <Label Text="❌ Skill Gap"
+                           FontSize="18"
+                           FontAttributes="Bold"/>
+
+                    <Label Text="{Binding SkillGapText}"
                            TextColor="Red"/>
 
                 </VerticalStackLayout>
 
             </Border>
 
-            <!-- RECOMMENDATION CARD -->
-
-            <Border StrokeThickness="1"
-                    Stroke="#dddddd"
-                    StrokeShape="RoundRectangle 10"
+        
+            <Border Stroke="#dddddd"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
                     Padding="15">
 
-                <VerticalStackLayout>
+                <VerticalStackLayout Spacing="8">
 
-                    <Label Text="Recommended Next Skill"
+                    <Label Text="🎯 Next Best Skill"
                            FontSize="18"
                            FontAttributes="Bold"/>
 
-                    <Label x:Name="RecommendationLbl"
-                           TextColor="Blue"/>
-
-                    <Label Text="Learning Resources"
-                           FontSize="18"
+                    <Label Text="{Binding RecommendationText}"
+                           TextColor="Blue"
                            FontAttributes="Bold"/>
 
-                    <Label x:Name="ResourcesLbl"
-                           FontSize="16"/>
+                    <Label Text="📚 Learning Resources"
+                           FontAttributes="Bold"/>
+
+                    <Label Text="{Binding ResourcesText}"
+                           FontSize="14"/>
 
                 </VerticalStackLayout>
 
             </Border>
 
-            
-
-            <!-- ROADMAP CARD -->
-
-            <Border StrokeThickness="1"
-                    Stroke="#dddddd"
-                    StrokeShape="RoundRectangle 10"
+       
+            <Border Stroke="#dddddd"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
                     Padding="15">
 
                 <VerticalStackLayout>
 
-                    <Label Text="Learning Roadmap"
+                    <Label Text="🛣 Learning Roadmap"
                            FontSize="18"
                            FontAttributes="Bold"/>
 
-                    <Label x:Name="RoadmapLbl"
-                           FontSize="16"/>
+                    <Label Text="{Binding RoadmapText}"
+                           FontSize="14"/>
 
                 </VerticalStackLayout>
 
             </Border>
 
-            <!-- ACTION BUTTONS -->
-
+    
             <Button Text="Start Onboarding"
-                    Clicked="OnStartOnboardingClicked"/>
+                    Clicked="OnStartOnboardingClicked"
+                    BackgroundColor="#007AFF"
+                    TextColor="White"
+                    CornerRadius="10"/>
 
             <Button Text="Open Skills Page"
-                    Clicked="OnOpenSkillsClicked"/>
-            
-            
+                    Clicked="OnOpenSkillsClicked"
+                    BackgroundColor="#34C759"
+                    TextColor="White"
+                    CornerRadius="10"/>
 
         </VerticalStackLayout>
 
