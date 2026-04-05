@@ -199,6 +199,12 @@
                     TextColor="White"
                     CornerRadius="10" />
 
+            <Button Text="Nearby Jobs 📍"
+                    Clicked="OnNearbyJobsClicked"
+                    BackgroundColor="#6A1B9A"
+                    TextColor="White"
+                    CornerRadius="10" />
+
         </VerticalStackLayout>
 
     </ScrollView>
