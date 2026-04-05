@@ -20,17 +20,6 @@ public partial class MainPage : ContentPage
         base.OnAppearing();
 
         _viewModel.Refresh();
-
-       
-        ShowCVInsight();
-    }
-
-    private void ShowCVInsight()
-    {
-        if (!string.IsNullOrEmpty(CVAnalysisService.DetectedLevel))
-        {
-            _viewModel.TargetText += $" | CV Insight: {CVAnalysisService.DetectedLevel}";
-        }
     }
 
     private async void OnStartOnboardingClicked(object sender, EventArgs e)

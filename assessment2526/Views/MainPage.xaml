@@ -10,13 +10,13 @@
 
         <VerticalStackLayout Padding="20" Spacing="20">
 
-        
+            <!-- HEADER -->
             <Label Text="Career Coach"
                    FontSize="28"
                    FontAttributes="Bold"
-                   HorizontalOptions="Center"/>
+                   HorizontalOptions="Center" />
 
-         
+            <!-- PROFILE CARD -->
             <Border Stroke="#dddddd"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 12"
@@ -26,18 +26,55 @@
 
                     <Label Text="👤 Profile"
                            FontSize="18"
-                           FontAttributes="Bold"/>
+                           FontAttributes="Bold" />
 
                     <Label Text="{Binding WelcomeText}"
-                           FontSize="16"/>
+                           FontSize="16" />
 
                     <Label Text="{Binding TargetText}"
-                           FontSize="16"/>
+                           FontSize="16" />
 
                 </VerticalStackLayout>
 
             </Border>
 
+            <!-- CV INSIGHTS CARD -->
+            <Border Stroke="#dddddd"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <VerticalStackLayout Spacing="8">
+
+                    <Label Text="📄 CV Insights"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+
+                    <Label Text="Summary"
+                           FontAttributes="Bold" />
+
+                    <Label Text="{Binding CvSummaryText}"
+                           FontSize="14" />
+
+                    <Label Text="Detected Skills"
+                           FontAttributes="Bold" />
+
+                    <Label Text="{Binding CvSkillsText}"
+                           FontSize="14"
+                           TextColor="#1565C0" />
+
+                    <Label Text="CV-Based Recommendations"
+                           FontAttributes="Bold" />
+
+                    <Label Text="{Binding CvRecommendationsText}"
+                           FontSize="14"
+                           TextColor="#2E7D32" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- SKILL PROGRESS CARD -->
             <Border Stroke="#dddddd"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 12"
@@ -47,18 +84,19 @@
 
                     <Label Text="📊 Skill Progress"
                            FontSize="18"
-                           FontAttributes="Bold"/>
+                           FontAttributes="Bold" />
 
                     <Label Text="{Binding ReadinessText}"
-                           FontAttributes="Bold"/>
+                           FontAttributes="Bold" />
 
                     <ProgressBar Progress="{Binding ReadinessProgress}"
-                                 HeightRequest="12"/>
+                                 HeightRequest="12" />
 
                 </VerticalStackLayout>
 
             </Border>
 
+            <!-- TIME ESTIMATION CARD -->
             <Border Stroke="#dddddd"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 12"
@@ -68,17 +106,17 @@
 
                     <Label Text="⏱ Time Estimation"
                            FontSize="18"
-                           FontAttributes="Bold"/>
+                           FontAttributes="Bold" />
 
                     <Label Text="{Binding EstimatedTimeText}"
                            FontSize="16"
-                           TextColor="Green"/>
+                           TextColor="Green" />
 
                 </VerticalStackLayout>
 
             </Border>
 
-       
+            <!-- SKILL GAP CARD -->
             <Border Stroke="#dddddd"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 12"
@@ -88,16 +126,16 @@
 
                     <Label Text="❌ Skill Gap"
                            FontSize="18"
-                           FontAttributes="Bold"/>
+                           FontAttributes="Bold" />
 
                     <Label Text="{Binding SkillGapText}"
-                           TextColor="Red"/>
+                           TextColor="Red" />
 
                 </VerticalStackLayout>
 
             </Border>
 
-        
+            <!-- RECOMMENDATION CARD -->
             <Border Stroke="#dddddd"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 12"
@@ -107,23 +145,23 @@
 
                     <Label Text="🎯 Next Best Skill"
                            FontSize="18"
-                           FontAttributes="Bold"/>
+                           FontAttributes="Bold" />
 
                     <Label Text="{Binding RecommendationText}"
                            TextColor="Blue"
-                           FontAttributes="Bold"/>
+                           FontAttributes="Bold" />
 
                     <Label Text="📚 Learning Resources"
-                           FontAttributes="Bold"/>
+                           FontAttributes="Bold" />
 
                     <Label Text="{Binding ResourcesText}"
-                           FontSize="14"/>
+                           FontSize="14" />
 
                 </VerticalStackLayout>
 
             </Border>
 
-       
+            <!-- ROADMAP CARD -->
             <Border Stroke="#dddddd"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 12"
@@ -133,33 +171,33 @@
 
                     <Label Text="🛣 Learning Roadmap"
                            FontSize="18"
-                           FontAttributes="Bold"/>
+                           FontAttributes="Bold" />
 
                     <Label Text="{Binding RoadmapText}"
-                           FontSize="14"/>
+                           FontSize="14" />
 
                 </VerticalStackLayout>
 
             </Border>
 
-    
+            <!-- ACTION BUTTONS -->
             <Button Text="Start Onboarding"
                     Clicked="OnStartOnboardingClicked"
                     BackgroundColor="#007AFF"
                     TextColor="White"
-                    CornerRadius="10"/>
+                    CornerRadius="10" />
 
             <Button Text="Open Skills Page"
                     Clicked="OnOpenSkillsClicked"
                     BackgroundColor="#34C759"
                     TextColor="White"
-                    CornerRadius="10"/>
-            
+                    CornerRadius="10" />
+
             <Button Text="Scan CV 📄"
                     Clicked="OnScanCVClicked"
                     BackgroundColor="#FF9500"
                     TextColor="White"
-                    CornerRadius="10"/>
+                    CornerRadius="10" />
 
         </VerticalStackLayout>
 

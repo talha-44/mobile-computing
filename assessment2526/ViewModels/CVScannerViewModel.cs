@@ -14,6 +14,8 @@ public class CVScannerViewModel : INotifyPropertyChanged
     private string analysisResult;
     private string cvText;
     private bool isImageCaptured;
+    private bool isFileUploaded;
+    private string uploadedFileText;
 
     public ImageSource SelectedImage
     {
@@ -55,17 +57,32 @@ public class CVScannerViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool IsFileUploaded
+    {
+        get => isFileUploaded;
+        set
+        {
+            isFileUploaded = value;
+            OnPropertyChanged();
+        }
+    }
+
     public Command TakePhotoCommand { get; }
-    public Command AnalyseCommand { get; }
     public Command PickFileCommand { get; }
+    public Command AnalyseTextCommand { get; }
+    public Command AnalyseFileCommand { get; }
+    public Command AnalysePhotoCommand { get; }
 
     public CVScannerViewModel()
     {
         TakePhotoCommand = new Command(async () => await TakePhoto());
-        AnalyseCommand = new Command(() => AnalyseCV(CVText));
         PickFileCommand = new Command(async () => await PickFile());
+        AnalyseTextCommand = new Command(AnalyseText);
+        AnalyseFileCommand = new Command(AnalyseFile);
+        AnalysePhotoCommand = new Command(AnalysePhoto);
 
         AnalysisResult = "Choose a method: Take Photo, Upload CV File, or Paste CV Text.";
+        uploadedFileText = string.Empty;
     }
 
     private async Task TakePhoto()
@@ -98,59 +115,20 @@ public class CVScannerViewModel : INotifyPropertyChanged
 
             var stream = await photo.OpenReadAsync();
             SelectedImage = ImageSource.FromStream(() => stream);
+
             IsImageCaptured = true;
 
             AnalysisResult =
                 "📷 Photo captured successfully.\n\n" +
-                "If the emulator image looks distorted, that is usually an emulator camera issue.\n" +
-                "For reliable CV analysis right now, use Upload CV File or Paste CV Text.\n\n" +
-                "Image OCR can be added next.";
+                "Tap 'Analyse Photo' to continue.\n\n" +
+                "OCR is not implemented yet, so photo text cannot be extracted automatically.";
         }
         catch (Exception ex)
         {
             AnalysisResult =
                 $"Camera error: {ex.Message}\n\n" +
-                "Please use Upload CV File or paste CV text manually.";
+                "Please use Upload CV File or Paste CV Text.";
         }
-    }
-
-    private void AnalyseCV(string text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            if (IsImageCaptured)
-            {
-                AnalysisResult =
-                    "An image has been captured, but image-to-text OCR is not implemented yet.\n\n" +
-                    "For now, paste CV text or upload a .txt file for analysis.";
-                return;
-            }
-
-            AnalysisResult = "Please paste CV text first, then tap Analyse CV.";
-            return;
-        }
-
-        CVAnalysisResult result = CVAnalysisService.AnalyseText(text);
-
-        string skillsText = result.Skills.Any()
-            ? string.Join(", ", result.Skills)
-            : "No clear skills detected";
-
-        string recommendationsText = result.Recommendations.Any()
-            ? string.Join("\n- ", result.Recommendations)
-            : "No recommendations available";
-
-        AnalysisResult =
-            $"Study Level: {result.StudyLevel}\n" +
-            $"Degree Subject: {result.DegreeSubject}\n" +
-            $"Location: {result.Location}\n" +
-            $"Education: {result.EducationSummary}\n" +
-            $"Work Experience: {result.WorkExperienceSummary}\n" +
-            $"Skills Detected: {skillsText}\n\n" +
-            $"Recommendations:\n- {recommendationsText}\n\n" +
-            $"🔊 Speaking result aloud...";
-
-        TriggerFeedback();
     }
 
     private async Task PickFile()
@@ -159,8 +137,8 @@ public class CVScannerViewModel : INotifyPropertyChanged
         {
             var customFileType = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
             {
-                { DevicePlatform.Android, new[] { "*/*" } },
-                { DevicePlatform.WinUI, new[] { "*" } }
+                { DevicePlatform.Android, new[] { "text/plain" } },
+                { DevicePlatform.WinUI, new[] { ".txt" } }
             });
 
             var file = await FilePicker.Default.PickAsync(new PickOptions
@@ -175,23 +153,100 @@ public class CVScannerViewModel : INotifyPropertyChanged
                 return;
             }
 
-            if (file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
-            {
-                var text = await File.ReadAllTextAsync(file.FullPath);
-                CVText = text;
-                AnalyseCV(CVText);
-            }
-            else
+            if (!file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
             {
                 AnalysisResult =
-                    "Only .txt files are currently supported for direct text reading.\n\n" +
-                    "For PDF or Word CVs, paste the text manually for now.";
+                    "Only .txt files are supported right now.\n\n" +
+                    "For PDF or Word CVs, paste the text manually.";
+                return;
             }
+
+            using var stream = await file.OpenReadAsync();
+            using var reader = new StreamReader(stream);
+            uploadedFileText = await reader.ReadToEndAsync();
+
+            CVText = uploadedFileText;
+            IsFileUploaded = true;
+
+            AnalysisResult =
+                "📄 CV file uploaded successfully.\n\n" +
+                "Tap 'Analyse Uploaded CV' to process the file.";
         }
         catch (Exception ex)
         {
             AnalysisResult = $"File upload error: {ex.Message}";
         }
+    }
+
+    private void AnalyseText()
+    {
+        if (string.IsNullOrWhiteSpace(CVText))
+        {
+            AnalysisResult = "Please paste CV text first.";
+            return;
+        }
+
+        AnalyseCV(CVText);
+    }
+
+    private void AnalyseFile()
+    {
+        if (!IsFileUploaded || string.IsNullOrWhiteSpace(uploadedFileText))
+        {
+            AnalysisResult = "Please upload a .txt CV file first.";
+            return;
+        }
+
+        AnalyseCV(uploadedFileText);
+    }
+
+    private void AnalysePhoto()
+    {
+        if (!IsImageCaptured || SelectedImage == null)
+        {
+            AnalysisResult = "Please take a photo first.";
+            return;
+        }
+
+        AnalysisResult =
+            "📷 Photo detected.\n\n" +
+            "The image was captured successfully, but image-to-text OCR is not implemented yet.\n\n" +
+            "Next enhancement:\n" +
+            "- Extract CV text from image\n" +
+            "- Detect study level, skills, location, education, and experience automatically";
+
+        TriggerFeedback();
+    }
+
+    private void AnalyseCV(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            AnalysisResult = "Please provide CV text to analyse.";
+            return;
+        }
+
+        CVAnalysisResult result = CVAnalysisService.AnalyseText(text);
+
+        string skillsText = result.Skills.Any()
+            ? string.Join(", ", result.Skills)
+            : "No clear skills detected";
+
+        string recommendationsText = result.Recommendations.Any()
+            ? string.Join("\n• ", result.Recommendations)
+            : "No recommendations available";
+
+        AnalysisResult =
+            $"Study Level: {result.StudyLevel}\n" +
+            $"Degree Subject: {result.DegreeSubject}\n" +
+            $"Location: {result.Location}\n" +
+            $"Education: {result.EducationSummary}\n" +
+            $"Work Experience: {result.WorkExperienceSummary}\n" +
+            $"Skills Detected: {skillsText}\n\n" +
+            $"Recommendations:\n• {recommendationsText}\n\n" +
+            "🔊 Speaking result aloud...";
+
+        TriggerFeedback();
     }
 
     private async void TriggerFeedback()

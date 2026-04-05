@@ -6,47 +6,88 @@
     Title="CV Scanner">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
+        <VerticalStackLayout Padding="20" Spacing="18">
 
             <Label Text="📄 CV Scanner"
-                   FontSize="24"
+                   FontSize="26"
                    FontAttributes="Bold"
                    HorizontalOptions="Center" />
 
-            <Label Text="Use the camera, upload a CV text file, or paste CV text for analysis."
+            <Label Text="Use one of the methods below to analyse your CV."
                    FontSize="14" />
 
-            <Button Text="Take Photo 📷"
-                    Command="{Binding TakePhotoCommand}"
-                    BackgroundColor="#FF9500"
-                    TextColor="White"
-                    CornerRadius="10" />
+            <!-- CAMERA SECTION -->
+            <Frame Padding="15"
+                   BackgroundColor="#FFF3E0"
+                   CornerRadius="12">
+                <VerticalStackLayout Spacing="10">
 
-            <Button Text="Upload CV File 📄 (.txt)"
-                    Command="{Binding PickFileCommand}"
-                    BackgroundColor="#34C759"
-                    TextColor="White"
-                    CornerRadius="10" />
+                    <Label Text="📷 Camera Analysis"
+                           FontAttributes="Bold" />
 
-            <Label Text="Paste CV text below"
-                   FontAttributes="Bold" />
+                    <Button Text="Take Photo"
+                            Command="{Binding TakePhotoCommand}"
+                            BackgroundColor="#FF9500"
+                            TextColor="White" />
 
-            <Editor Placeholder="Paste CV text here for analysis"
-                    Text="{Binding CVText}"
-                    AutoSize="TextChanges"
-                    HeightRequest="160" />
+                    <Button Text="Analyse Photo"
+                            Command="{Binding AnalysePhotoCommand}"
+                            BackgroundColor="#FF6F00"
+                            TextColor="White" />
 
-            <Button Text="Analyse CV 🧠"
-                    Command="{Binding AnalyseCommand}"
-                    BackgroundColor="#007AFF"
-                    TextColor="White"
-                    CornerRadius="10"
-                    HeightRequest="50" />
+                </VerticalStackLayout>
+            </Frame>
 
+            <!-- FILE SECTION -->
+            <Frame Padding="15"
+                   BackgroundColor="#E8F5E9"
+                   CornerRadius="12">
+                <VerticalStackLayout Spacing="10">
+
+                    <Label Text="📄 File Analysis"
+                           FontAttributes="Bold" />
+
+                    <Button Text="Upload CV (.txt)"
+                            Command="{Binding PickFileCommand}"
+                            BackgroundColor="#34C759"
+                            TextColor="White" />
+
+                    <Button Text="Analyse Uploaded CV"
+                            Command="{Binding AnalyseFileCommand}"
+                            BackgroundColor="#2E7D32"
+                            TextColor="White" />
+
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- TEXT SECTION -->
+            <Frame Padding="15"
+                   BackgroundColor="#E3F2FD"
+                   CornerRadius="12">
+                <VerticalStackLayout Spacing="10">
+
+                    <Label Text="🧠 Text Analysis"
+                           FontAttributes="Bold" />
+
+                    <Editor Placeholder="Paste CV text here..."
+                            Text="{Binding CVText}"
+                            AutoSize="TextChanges"
+                            HeightRequest="160" />
+
+                    <Button Text="Analyse Text"
+                            Command="{Binding AnalyseTextCommand}"
+                            BackgroundColor="#007AFF"
+                            TextColor="White" />
+
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- IMAGE PREVIEW -->
             <Image Source="{Binding SelectedImage}"
                    HeightRequest="200"
                    Aspect="AspectFit" />
 
+            <!-- RESULT -->
             <Label Text="Analysis Result"
                    FontAttributes="Bold" />
 
