@@ -154,6 +154,12 @@
                     BackgroundColor="#34C759"
                     TextColor="White"
                     CornerRadius="10"/>
+            
+            <Button Text="Scan CV 📄"
+                    Clicked="OnScanCVClicked"
+                    BackgroundColor="#FF9500"
+                    TextColor="White"
+                    CornerRadius="10"/>
 
         </VerticalStackLayout>
 

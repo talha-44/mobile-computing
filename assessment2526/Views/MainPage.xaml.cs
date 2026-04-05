@@ -19,8 +19,18 @@ public partial class MainPage : ContentPage
     {
         base.OnAppearing();
 
-        // Refresh data when page appears
         _viewModel.Refresh();
+
+       
+        ShowCVInsight();
+    }
+
+    private void ShowCVInsight()
+    {
+        if (!string.IsNullOrEmpty(CVAnalysisService.DetectedLevel))
+        {
+            _viewModel.TargetText += $" | CV Insight: {CVAnalysisService.DetectedLevel}";
+        }
     }
 
     private async void OnStartOnboardingClicked(object sender, EventArgs e)
@@ -31,5 +41,10 @@ public partial class MainPage : ContentPage
     private async void OnOpenSkillsClicked(object sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(SkillsPage));
+    }
+
+    private async void OnScanCVClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(CVScannerPage));
     }
 }

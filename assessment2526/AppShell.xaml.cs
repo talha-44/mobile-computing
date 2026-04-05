@@ -13,5 +13,6 @@ public partial class AppShell : Shell
 
         Routing.RegisterRoute(nameof(OnboardingPage), typeof(OnboardingPage));
         Routing.RegisterRoute(nameof(SkillsPage), typeof(SkillsPage));
+        Routing.RegisterRoute(nameof(CVScannerPage), typeof(CVScannerPage));
     }
 }
