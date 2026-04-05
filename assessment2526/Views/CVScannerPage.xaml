@@ -11,41 +11,53 @@
             <Label Text="📄 CV Scanner"
                    FontSize="24"
                    FontAttributes="Bold"
-                   HorizontalOptions="Center"/>
+                   HorizontalOptions="Center" />
 
-            <Label Text="Upload or take a photo of your CV to analyse your career readiness."
-                   FontSize="14"/>
+            <Label Text="Use the camera, upload a CV text file, or paste CV text for analysis."
+                   FontSize="14" />
 
             <Button Text="Take Photo 📷"
-                    Command="{Binding TakePhotoCommand}"/>
+                    Command="{Binding TakePhotoCommand}"
+                    BackgroundColor="#FF9500"
+                    TextColor="White"
+                    CornerRadius="10" />
 
-            <Button Text="Upload CV File 📄"
-                    Command="{Binding PickFileCommand}"/>
+            <Button Text="Upload CV File 📄 (.txt)"
+                    Command="{Binding PickFileCommand}"
+                    BackgroundColor="#34C759"
+                    TextColor="White"
+                    CornerRadius="10" />
 
-            <Image Source="{Binding SelectedImage}"
-                   HeightRequest="200"/>
+            <Label Text="Paste CV text below"
+                   FontAttributes="Bold" />
 
-            <Label Text="Analysis Result"
-                   FontAttributes="Bold"/>
-
-            <Entry Placeholder="Paste CV text here"
-       Text="{Binding CVText}" />
+            <Editor Placeholder="Paste CV text here for analysis"
+                    Text="{Binding CVText}"
+                    AutoSize="TextChanges"
+                    HeightRequest="160" />
 
             <Button Text="Analyse CV 🧠"
-        Command="{Binding AnalyseCommand}"
-        BackgroundColor="#007AFF"
-        TextColor="White"
-        CornerRadius="10"
-        HeightRequest="50"/>
+                    Command="{Binding AnalyseCommand}"
+                    BackgroundColor="#007AFF"
+                    TextColor="White"
+                    CornerRadius="10"
+                    HeightRequest="50" />
+
+            <Image Source="{Binding SelectedImage}"
+                   HeightRequest="200"
+                   Aspect="AspectFit" />
+
+            <Label Text="Analysis Result"
+                   FontAttributes="Bold" />
 
             <Frame Padding="10"
-       BackgroundColor="#f5f5f5"
-       CornerRadius="10">
+                   BackgroundColor="#F5F5F5"
+                   CornerRadius="10">
 
-                <ScrollView HeightRequest="150">
+                <ScrollView HeightRequest="260">
                     <Label Text="{Binding AnalysisResult}"
-               FontSize="16"
-               TextColor="Blue"/>
+                           FontSize="15"
+                           TextColor="Black" />
                 </ScrollView>
 
             </Frame>

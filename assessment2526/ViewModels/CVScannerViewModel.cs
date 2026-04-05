@@ -1,9 +1,10 @@
-using assessment2526.Services;
 using Microsoft.Maui.Controls;
-using Microsoft.Maui.Devices;
 using Microsoft.Maui.Media;
+using Microsoft.Maui.Devices;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using assessment2526.Services;
+using assessment2526.Models;
 
 namespace assessment2526.ViewModels;
 
@@ -12,36 +13,59 @@ public class CVScannerViewModel : INotifyPropertyChanged
     private ImageSource selectedImage;
     private string analysisResult;
     private string cvText;
+    private bool isImageCaptured;
 
     public ImageSource SelectedImage
     {
         get => selectedImage;
-        set { selectedImage = value; OnPropertyChanged(); }
+        set
+        {
+            selectedImage = value;
+            OnPropertyChanged();
+        }
     }
 
     public string AnalysisResult
     {
         get => analysisResult;
-        set { analysisResult = value; OnPropertyChanged(); }
+        set
+        {
+            analysisResult = value;
+            OnPropertyChanged();
+        }
     }
 
     public string CVText
     {
         get => cvText;
-        set { cvText = value; OnPropertyChanged(); }
+        set
+        {
+            cvText = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool IsImageCaptured
+    {
+        get => isImageCaptured;
+        set
+        {
+            isImageCaptured = value;
+            OnPropertyChanged();
+        }
     }
 
     public Command TakePhotoCommand { get; }
-    public Command PickPhotoCommand { get; }
     public Command AnalyseCommand { get; }
     public Command PickFileCommand { get; }
 
     public CVScannerViewModel()
     {
         TakePhotoCommand = new Command(async () => await TakePhoto());
-        PickPhotoCommand = new Command(async () => await PickPhoto());
         AnalyseCommand = new Command(() => AnalyseCV(CVText));
         PickFileCommand = new Command(async () => await PickFile());
+
+        AnalysisResult = "Choose a method: Take Photo, Upload CV File, or Paste CV Text.";
     }
 
     private async Task TakePhoto()
@@ -52,87 +76,81 @@ public class CVScannerViewModel : INotifyPropertyChanged
 
             if (status != PermissionStatus.Granted)
             {
-                AnalysisResult = "Camera permission denied.";
+                AnalysisResult = "Camera permission denied. Please allow camera access.";
                 return;
             }
 
             if (!MediaPicker.Default.IsCaptureSupported)
             {
-                AnalysisResult = "Camera not supported on this device.";
+                AnalysisResult =
+                    "Camera is not supported on this device or emulator.\n\n" +
+                    "Use Upload CV File or Paste CV Text instead.";
                 return;
             }
 
             var photo = await MediaPicker.CapturePhotoAsync();
 
             if (photo == null)
+            {
+                AnalysisResult = "No photo was captured.";
                 return;
+            }
 
             var stream = await photo.OpenReadAsync();
             SelectedImage = ImageSource.FromStream(() => stream);
+            IsImageCaptured = true;
 
-            AnalyseCV(CVText);
+            AnalysisResult =
+                "📷 Photo captured successfully.\n\n" +
+                "If the emulator image looks distorted, that is usually an emulator camera issue.\n" +
+                "For reliable CV analysis right now, use Upload CV File or Paste CV Text.\n\n" +
+                "Image OCR can be added next.";
         }
         catch (Exception ex)
         {
-            AnalysisResult = $"Error: {ex.Message}";
+            AnalysisResult =
+                $"Camera error: {ex.Message}\n\n" +
+                "Please use Upload CV File or paste CV text manually.";
         }
     }
 
-    private async Task PickPhoto()
-    {
-        try
-        {
-            var photo = await MediaPicker.PickPhotoAsync();
-
-            if (photo == null)
-                return;
-
-            var stream = await photo.OpenReadAsync();
-            SelectedImage = ImageSource.FromStream(() => stream);
-
-            AnalyseCV(CVText);
-        }
-        catch (Exception ex)
-        {
-            AnalysisResult = $"Error: {ex.Message}";
-        }
-    }
-
-    private async void AnalyseCV(string text)
+    private void AnalyseCV(string text)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
-            AnalysisResult = "⚠ Please enter CV text to analyse.";
+            if (IsImageCaptured)
+            {
+                AnalysisResult =
+                    "An image has been captured, but image-to-text OCR is not implemented yet.\n\n" +
+                    "For now, paste CV text or upload a .txt file for analysis.";
+                return;
+            }
+
+            AnalysisResult = "Please paste CV text first, then tap Analyse CV.";
             return;
         }
 
-        text = text.ToLower();
+        CVAnalysisResult result = CVAnalysisService.AnalyseText(text);
 
-        if (text.Contains("final year"))
-        {
-            CVAnalysisService.DetectedLevel = "Final Year";
+        string skillsText = result.Skills.Any()
+            ? string.Join(", ", result.Skills)
+            : "No clear skills detected";
 
-            AnalysisResult =
-            "🎯 Final Year Detected\n\n" +
-            "Focus on:\n- Projects\n- Job Applications\n- Interview Prep";
-        }
-        else if (text.Contains("second year"))
-        {
-            CVAnalysisService.DetectedLevel = "Second Year";
+        string recommendationsText = result.Recommendations.Any()
+            ? string.Join("\n- ", result.Recommendations)
+            : "No recommendations available";
 
-            AnalysisResult =
-            "📚 Second Year Detected\n\n" +
-            "Focus on:\n- Learning Core Skills\n- Building Portfolio";
-        }
-        else
-        {
-            CVAnalysisService.DetectedLevel = "Unknown";
+        AnalysisResult =
+            $"Study Level: {result.StudyLevel}\n" +
+            $"Degree Subject: {result.DegreeSubject}\n" +
+            $"Location: {result.Location}\n" +
+            $"Education: {result.EducationSummary}\n" +
+            $"Work Experience: {result.WorkExperienceSummary}\n" +
+            $"Skills Detected: {skillsText}\n\n" +
+            $"Recommendations:\n- {recommendationsText}\n\n" +
+            $"🔊 Speaking result aloud...";
 
-            AnalysisResult = "⚠ Could not detect level.";
-        }
-
-        Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(300));
-        await TextToSpeech.Default.SpeakAsync(AnalysisResult);
+        TriggerFeedback();
     }
 
     private async Task PickFile()
@@ -152,9 +170,12 @@ public class CVScannerViewModel : INotifyPropertyChanged
             });
 
             if (file == null)
+            {
+                AnalysisResult = "No file selected.";
                 return;
+            }
 
-            if (file.FileName.EndsWith(".txt"))
+            if (file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
             {
                 var text = await File.ReadAllTextAsync(file.FullPath);
                 CVText = text;
@@ -162,16 +183,42 @@ public class CVScannerViewModel : INotifyPropertyChanged
             }
             else
             {
-                AnalysisResult = "⚠ Upload .txt file or paste text manually.";
+                AnalysisResult =
+                    "Only .txt files are currently supported for direct text reading.\n\n" +
+                    "For PDF or Word CVs, paste the text manually for now.";
             }
         }
         catch (Exception ex)
         {
-            AnalysisResult = $"Error: {ex.Message}";
+            AnalysisResult = $"File upload error: {ex.Message}";
+        }
+    }
+
+    private async void TriggerFeedback()
+    {
+        try
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(200));
+                await Task.Delay(250);
+            }
+        }
+        catch
+        {
+        }
+
+        try
+        {
+            await TextToSpeech.Default.SpeakAsync("CV analysis completed.");
+        }
+        catch
+        {
         }
     }
 
     public event PropertyChangedEventHandler PropertyChanged;
+
     protected void OnPropertyChanged([CallerMemberName] string name = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
