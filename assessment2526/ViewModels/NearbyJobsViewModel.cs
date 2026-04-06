@@ -46,9 +46,7 @@ namespace assessment2526.ViewModels
                 var location = await Geolocation.Default.GetLocationAsync(request);
 
                 if (location == null)
-                {
                     location = await Geolocation.Default.GetLastKnownLocationAsync();
-                }
 
                 if (location == null)
                 {
@@ -135,10 +133,14 @@ namespace assessment2526.ViewModels
                     20,
                     50);
 
-                foreach (var job in jobs)
+                AddMatchScores(jobs);
+
+                foreach (var job in jobs.OrderByDescending(j => j.MatchScore).ThenBy(j => j.DistanceMiles))
                 {
                     Jobs.Add(job);
                 }
+
+                NearbyJobsMemoryService.SaveSearch(CurrentCity, Jobs.ToList());
 
                 if (Jobs.Count == 0)
                 {
@@ -148,7 +150,7 @@ namespace assessment2526.ViewModels
 
                 StatusText =
                     $"Found {Jobs.Count} live jobs within 50 miles of {CurrentCity}.\n" +
-                    $"Closest result: {Jobs.First().DistanceMiles:F1} miles away.";
+                    $"Best match: {Jobs.First().MatchScore}%.";
 
                 try
                 {
@@ -173,6 +175,63 @@ namespace assessment2526.ViewModels
             finally
             {
                 IsBusy = false;
+            }
+        }
+
+        private void AddMatchScores(List<JobListing> jobs)
+        {
+            var cv = CVAnalysisService.LastAnalysis;
+
+            foreach (var job in jobs)
+            {
+                int score = 0;
+                var reasons = new List<string>();
+                var text = $"{job.Title} {job.Description}".ToLower();
+
+                if (!string.IsNullOrWhiteSpace(TargetRole) && text.Contains(TargetRole.ToLower()))
+                {
+                    score += 25;
+                    reasons.Add("role match");
+                }
+
+                if (cv != null)
+                {
+                    foreach (var skill in cv.Skills.Distinct(StringComparer.OrdinalIgnoreCase))
+                    {
+                        if (text.Contains(skill.ToLower()))
+                        {
+                            score += 10;
+                            reasons.Add(skill);
+                        }
+                    }
+
+                    if ((cv.StudyLevel == "Final Year" || cv.StudyLevel == "Graduate") &&
+                        (text.Contains("junior") || text.Contains("graduate") || text.Contains("entry")))
+                    {
+                        score += 15;
+                        reasons.Add("experience level match");
+                    }
+                }
+
+                if (job.DistanceMiles <= 10 && job.DistanceMiles > 0)
+                {
+                    score += 15;
+                    reasons.Add("very close");
+                }
+                else if (job.DistanceMiles <= 25 && job.DistanceMiles > 0)
+                {
+                    score += 10;
+                    reasons.Add("close");
+                }
+
+                score = Math.Min(score, 100);
+                if (score == 0)
+                    score = 20;
+
+                job.MatchScore = score;
+                job.MatchSummary = reasons.Any()
+                    ? string.Join(", ", reasons.Distinct())
+                    : "basic role/location match";
             }
         }
 

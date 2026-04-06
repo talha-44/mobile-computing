@@ -9,12 +9,12 @@
         <VerticalStackLayout Padding="20" Spacing="18">
 
             <Label Text="📍 Nearby Jobs"
-                   FontSize="26"
+                   FontSize="{DynamicResource TitleFontSize}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center" />
 
             <Label Text="Find live jobs near your current location for your chosen career path."
-                   FontSize="14" />
+                   FontSize="{DynamicResource BodyFontSize}" />
 
             <Frame Padding="15"
                    BackgroundColor="#E3F2FD"
@@ -22,13 +22,15 @@
                 <VerticalStackLayout Spacing="10">
 
                     <Label Text="Target Role"
-                           FontAttributes="Bold" />
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource BodyFontSize}" />
 
                     <Entry Placeholder="e.g. Software Engineer"
                            Text="{Binding TargetRole}" />
 
                     <Label Text="City"
-                           FontAttributes="Bold" />
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource BodyFontSize}" />
 
                     <Entry Placeholder="Use GPS or type a city manually"
                            Text="{Binding CurrentCity}" />
@@ -50,7 +52,7 @@
                    BackgroundColor="#F5F5F5"
                    CornerRadius="10">
                 <Label Text="{Binding StatusText}"
-                       FontSize="14"
+                       FontSize="{DynamicResource BodyFontSize}"
                        TextColor="Black" />
             </Frame>
 
@@ -65,25 +67,32 @@
 
                                 <Label Text="{Binding Title}"
                                        FontAttributes="Bold"
-                                       FontSize="16" />
+                                       FontSize="{DynamicResource SectionFontSize}" />
 
                                 <Label Text="{Binding Company}"
-                                       FontSize="14" />
+                                       FontSize="{DynamicResource BodyFontSize}" />
 
                                 <Label Text="{Binding Location}"
-                                       FontSize="14"
+                                       FontSize="{DynamicResource BodyFontSize}"
                                        TextColor="#1565C0" />
 
                                 <Label Text="{Binding Salary}"
-                                       FontSize="14"
+                                       FontSize="{DynamicResource BodyFontSize}"
                                        TextColor="#2E7D32" />
 
                                 <Label Text="{Binding DistanceMiles, StringFormat='Distance: {0:F1} miles'}"
-                                       FontSize="14"
+                                       FontSize="{DynamicResource BodyFontSize}"
                                        TextColor="#6A1B9A" />
 
+                                <Label Text="{Binding MatchScore, StringFormat='Match Score: {0}%'}"
+                                       FontSize="{DynamicResource BodyFontSize}"
+                                       TextColor="#D84315" />
+
+                                <Label Text="{Binding MatchSummary, StringFormat='Why: {0}'}"
+                                       FontSize="{DynamicResource BodyFontSize}" />
+
                                 <Label Text="{Binding Description}"
-                                       FontSize="13"
+                                       FontSize="{DynamicResource BodyFontSize}"
                                        LineBreakMode="TailTruncation"
                                        MaxLines="3" />
 

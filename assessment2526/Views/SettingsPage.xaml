@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="assessment2526.Views.SettingsPage"
+    Title="Settings"
+    BackgroundColor="{AppThemeBinding Light=#F7F9FC, Dark=#121212}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="18">
+
+            <Label Text="⚙️ Accessibility &amp; Settings"
+                   FontSize="{DynamicResource TitleFontSize}"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Dark Mode"
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="Enable dark mode"
+                               VerticalOptions="Center"
+                               FontSize="{DynamicResource BodyFontSize}"
+                               TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                        <Switch IsToggled="{Binding IsDarkMode}" />
+                    </HorizontalStackLayout>
+
+                    <Label Text="Text Size"
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Picker ItemsSource="{Binding FontSizeOptions}"
+                            SelectedItem="{Binding SelectedFontSize}"
+                            Title="Select text size"
+                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Button Text="Save Settings"
+                            Command="{Binding SaveSettingsCommand}"
+                            BackgroundColor="#007AFF"
+                            TextColor="White" />
+
+                    <Label Text="{Binding StatusText}"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

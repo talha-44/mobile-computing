@@ -2,185 +2,181 @@
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:vm="clr-namespace:assessment2526.ViewModels"
     x:Class="assessment2526.Views.MainPage"
-    Title="Dashboard">
+    Title="Dashboard"
+    BackgroundColor="{AppThemeBinding Light=#F7F9FC, Dark=#121212}">
 
     <ScrollView>
-
         <VerticalStackLayout Padding="20" Spacing="20">
 
-            <!-- HEADER -->
             <Label Text="Career Coach"
-                   FontSize="28"
+                   FontSize="{DynamicResource TitleFontSize}"
                    FontAttributes="Bold"
-                   HorizontalOptions="Center" />
+                   HorizontalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-            <!-- PROFILE CARD -->
-            <Border Stroke="#dddddd"
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
-
                 <VerticalStackLayout Spacing="5">
-
                     <Label Text="👤 Profile"
-                           FontSize="18"
-                           FontAttributes="Bold" />
-
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="{Binding WelcomeText}"
-                           FontSize="16" />
-
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                     <Label Text="{Binding TargetText}"
-                           FontSize="16" />
-
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                 </VerticalStackLayout>
-
             </Border>
 
-            <!-- CV INSIGHTS CARD -->
-            <Border Stroke="#dddddd"
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
-
                 <VerticalStackLayout Spacing="8">
-
                     <Label Text="📄 CV Insights"
-                           FontSize="18"
-                           FontAttributes="Bold" />
-
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="Summary"
-                           FontAttributes="Bold" />
-
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="{Binding CvSummaryText}"
-                           FontSize="14" />
-
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                     <Label Text="Detected Skills"
-                           FontAttributes="Bold" />
-
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="{Binding CvSkillsText}"
-                           FontSize="14"
-                           TextColor="#1565C0" />
-
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#1565C0, Dark=#64B5F6}" />
                     <Label Text="CV-Based Recommendations"
-                           FontAttributes="Bold" />
-
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="{Binding CvRecommendationsText}"
-                           FontSize="14"
-                           TextColor="#2E7D32" />
-
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />
                 </VerticalStackLayout>
-
             </Border>
 
-            <!-- SKILL PROGRESS CARD -->
-            <Border Stroke="#dddddd"
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="📍 Nearby Jobs Summary"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                    <Label Text="{Binding NearbyJobsSummaryText}"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                    <Label Text="Best Match"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                    <Label Text="{Binding BestJobMatchText}"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#6A1B9A, Dark=#BA68C8}" />
+                </VerticalStackLayout>
+            </Border>
 
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
                 <VerticalStackLayout Spacing="10">
-
                     <Label Text="📊 Skill Progress"
-                           FontSize="18"
-                           FontAttributes="Bold" />
-
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="{Binding ReadinessText}"
-                           FontAttributes="Bold" />
-
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                     <ProgressBar Progress="{Binding ReadinessProgress}"
                                  HeightRequest="12" />
-
                 </VerticalStackLayout>
-
             </Border>
 
-            <!-- TIME ESTIMATION CARD -->
-            <Border Stroke="#dddddd"
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
-
                 <VerticalStackLayout>
-
                     <Label Text="⏱ Time Estimation"
-                           FontSize="18"
-                           FontAttributes="Bold" />
-
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="{Binding EstimatedTimeText}"
-                           FontSize="16"
-                           TextColor="Green" />
-
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />
                 </VerticalStackLayout>
-
             </Border>
 
-            <!-- SKILL GAP CARD -->
-            <Border Stroke="#dddddd"
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
-
                 <VerticalStackLayout>
-
                     <Label Text="❌ Skill Gap"
-                           FontSize="18"
-                           FontAttributes="Bold" />
-
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="{Binding SkillGapText}"
-                           TextColor="Red" />
-
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}" />
                 </VerticalStackLayout>
-
             </Border>
 
-            <!-- RECOMMENDATION CARD -->
-            <Border Stroke="#dddddd"
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
-
                 <VerticalStackLayout Spacing="8">
-
                     <Label Text="🎯 Next Best Skill"
-                           FontSize="18"
-                           FontAttributes="Bold" />
-
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="{Binding RecommendationText}"
-                           TextColor="Blue"
-                           FontAttributes="Bold" />
-
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#1565C0, Dark=#64B5F6}" />
                     <Label Text="📚 Learning Resources"
-                           FontAttributes="Bold" />
-
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="{Binding ResourcesText}"
-                           FontSize="14" />
-
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                 </VerticalStackLayout>
-
             </Border>
 
-            <!-- ROADMAP CARD -->
-            <Border Stroke="#dddddd"
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
-
                 <VerticalStackLayout>
-
                     <Label Text="🛣 Learning Roadmap"
-                           FontSize="18"
-                           FontAttributes="Bold" />
-
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
                     <Label Text="{Binding RoadmapText}"
-                           FontSize="14" />
-
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                 </VerticalStackLayout>
-
             </Border>
 
-            <!-- ACTION BUTTONS -->
             <Button Text="Start Onboarding"
                     Clicked="OnStartOnboardingClicked"
                     BackgroundColor="#007AFF"
@@ -205,8 +201,19 @@
                     TextColor="White"
                     CornerRadius="10" />
 
-        </VerticalStackLayout>
+            <Button Text="Settings ⚙️"
+                    Clicked="OnSettingsClicked"
+                    BackgroundColor="#455A64"
+                    TextColor="White"
+                    CornerRadius="10" />
 
+            <Button Text="Help ❓"
+                    Clicked="OnHelpClicked"
+                    BackgroundColor="#546E7A"
+                    TextColor="White"
+                    CornerRadius="10" />
+
+        </VerticalStackLayout>
     </ScrollView>
 
 </ContentPage>

@@ -11,7 +11,9 @@
 
         public double Latitude { get; set; }
         public double Longitude { get; set; }
-
         public double DistanceMiles { get; set; }
+
+        public int MatchScore { get; set; }
+        public string MatchSummary { get; set; } = "";
     }
 }

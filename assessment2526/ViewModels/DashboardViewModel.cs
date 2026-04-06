@@ -2,148 +2,191 @@
 using assessment2526.Services;
 using CareerCoach.Models;
 
-namespace assessment2526.ViewModels;
-
-public partial class DashboardViewModel : ObservableObject
+namespace assessment2526.ViewModels
 {
-    private readonly ProfileStorageService _storage;
-
-    [ObservableProperty] private string welcomeText;
-    [ObservableProperty] private string targetText;
-
-    [ObservableProperty] private double readinessProgress;
-    [ObservableProperty] private string readinessText;
-
-    [ObservableProperty] private string skillGapText;
-    [ObservableProperty] private string recommendationText;
-    [ObservableProperty] private string resourcesText;
-    [ObservableProperty] private string roadmapText;
-    [ObservableProperty] private string estimatedTimeText;
-
-    [ObservableProperty] private string cvSummaryText;
-    [ObservableProperty] private string cvSkillsText;
-    [ObservableProperty] private string cvRecommendationsText;
-
-    public DashboardViewModel(ProfileStorageService storage)
+    public partial class DashboardViewModel : ObservableObject
     {
-        _storage = storage;
-        Refresh();
-    }
+        private readonly ProfileStorageService _storage;
 
-    public void Refresh()
-    {
-        var profile = _storage.LoadProfile();
+        [ObservableProperty] private string welcomeText;
+        [ObservableProperty] private string targetText;
 
-        if (profile == null || !profile.IsOnboardingComplete)
+        [ObservableProperty] private double readinessProgress;
+        [ObservableProperty] private string readinessText;
+
+        [ObservableProperty] private string skillGapText;
+        [ObservableProperty] private string recommendationText;
+        [ObservableProperty] private string resourcesText;
+        [ObservableProperty] private string roadmapText;
+        [ObservableProperty] private string estimatedTimeText;
+
+        [ObservableProperty] private string cvSummaryText;
+        [ObservableProperty] private string cvSkillsText;
+        [ObservableProperty] private string cvRecommendationsText;
+
+        [ObservableProperty] private string nearbyJobsSummaryText;
+        [ObservableProperty] private string bestJobMatchText;
+
+        public DashboardViewModel(ProfileStorageService storage)
         {
-            WelcomeText = "Welcome! Please complete onboarding.";
-            TargetText = "";
-            ReadinessProgress = 0;
-            ReadinessText = "";
-            SkillGapText = "";
-            RecommendationText = "";
-            ResourcesText = "";
-            RoadmapText = "";
-            EstimatedTimeText = "";
-            CvSummaryText = "No CV analysis available yet.";
-            CvSkillsText = "";
-            CvRecommendationsText = "";
-            return;
+            _storage = storage;
+            Refresh();
         }
 
-        WelcomeText = $"Hello, {profile.FullName}!";
-        TargetText = $"Target: {profile.TargetRole} ({profile.StudyYear})";
-
-        // CV analysis section
-        if (CVAnalysisService.LastAnalysis != null &&
-            (!string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.StudyLevel) ||
-             !string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.DegreeSubject) ||
-             CVAnalysisService.LastAnalysis.Skills.Any() ||
-             CVAnalysisService.LastAnalysis.Recommendations.Any()))
+        public void Refresh()
         {
-            var cv = CVAnalysisService.LastAnalysis;
+            var profile = _storage.LoadProfile();
 
-            CvSummaryText =
-                $"Study Level: {cv.StudyLevel}\n" +
-                $"Degree Subject: {cv.DegreeSubject}\n" +
-                $"Location: {cv.Location}\n" +
-                $"Education: {cv.EducationSummary}\n" +
-                $"Work Experience: {cv.WorkExperienceSummary}";
-
-            CvSkillsText = cv.Skills.Any()
-                ? string.Join(", ", cv.Skills)
-                : "No CV skills detected yet.";
-
-            CvRecommendationsText = cv.Recommendations.Any()
-                ? string.Join("\n• ", cv.Recommendations)
-                : "No CV recommendations yet.";
-
-            if (!string.IsNullOrWhiteSpace(cv.StudyLevel) && cv.StudyLevel != "Unknown")
-                TargetText += $" | CV: {cv.StudyLevel}";
-
-            if (!string.IsNullOrWhiteSpace(cv.DegreeSubject) && cv.DegreeSubject != "Unknown")
-                TargetText += $" - {cv.DegreeSubject}";
-        }
-        else
-        {
-            CvSummaryText = "No CV analysis available yet.";
-            CvSkillsText = "";
-            CvRecommendationsText = "";
-        }
-
-        var skills = profile.Skills ?? new List<SkillProgress>();
-
-        if (!skills.Any())
-        {
-            ReadinessText = "No skills added yet.";
-            ReadinessProgress = 0;
-            SkillGapText = "Add skills to begin tracking progress.";
-            RecommendationText = "Complete onboarding and add your skills.";
-            ResourcesText = "";
-            RoadmapText = "";
-            EstimatedTimeText = "";
-            return;
-        }
-
-        int total = skills.Count;
-        int completed = skills.Count(s => s.Status == SkillStatus.Completed);
-
-        ReadinessProgress = (double)completed / total;
-        ReadinessText = $"{completed}/{total} skills completed ({ReadinessProgress:P0})";
-
-        var missing = skills
-            .Where(s => s.Status != SkillStatus.Completed)
-            .Select(s => s.SkillName)
-            .ToList();
-
-        SkillGapText = missing.Any()
-            ? string.Join(", ", missing)
-            : "No gaps 🎉";
-
-        var nextSkill = skills
-            .Where(s => s.Status != SkillStatus.Completed)
-            .OrderBy(s => s.EstimatedHours)
-            .FirstOrDefault();
-
-        if (CVAnalysisService.LastAnalysis != null)
-        {
-            var cv = CVAnalysisService.LastAnalysis;
-
-            if (cv.StudyLevel == "Final Year")
+            if (profile == null || !profile.IsOnboardingComplete)
             {
-                RecommendationText = "Focus on job applications, strong portfolio projects, and interview preparation.";
+                WelcomeText = "Welcome! Please complete onboarding.";
+                TargetText = "";
+                ReadinessProgress = 0;
+                ReadinessText = "";
+                SkillGapText = "";
+                RecommendationText = "";
+                ResourcesText = "";
+                RoadmapText = "";
+                EstimatedTimeText = "";
+                CvSummaryText = "No CV analysis available yet.";
+                CvSkillsText = "";
+                CvRecommendationsText = "";
+                NearbyJobsSummaryText = "No nearby jobs search completed yet.";
+                BestJobMatchText = "";
+                return;
             }
-            else if (cv.StudyLevel == "Second Year")
+
+            WelcomeText = $"Hello, {profile.FullName}!";
+            TargetText = $"Target: {profile.TargetRole} ({profile.StudyYear})";
+
+            if (CVAnalysisService.LastAnalysis != null &&
+                (!string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.StudyLevel) ||
+                 !string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.DegreeSubject) ||
+                 CVAnalysisService.LastAnalysis.Skills.Any() ||
+                 CVAnalysisService.LastAnalysis.Recommendations.Any()))
             {
-                RecommendationText = "Focus on building projects and strengthening core technical skills.";
+                var cv = CVAnalysisService.LastAnalysis;
+
+                CvSummaryText =
+                    $"Study Level: {cv.StudyLevel}\n" +
+                    $"Degree Subject: {cv.DegreeSubject}\n" +
+                    $"Location: {cv.Location}\n" +
+                    $"Education: {cv.EducationSummary}\n" +
+                    $"Work Experience: {cv.WorkExperienceSummary}";
+
+                CvSkillsText = cv.Skills.Any()
+                    ? string.Join(", ", cv.Skills)
+                    : "No CV skills detected yet.";
+
+                CvRecommendationsText = cv.Recommendations.Any()
+                    ? string.Join("\n• ", cv.Recommendations)
+                    : "No CV recommendations yet.";
+
+                if (!string.IsNullOrWhiteSpace(cv.StudyLevel) && cv.StudyLevel != "Unknown")
+                    TargetText += $" | CV: {cv.StudyLevel}";
+
+                if (!string.IsNullOrWhiteSpace(cv.DegreeSubject) && cv.DegreeSubject != "Unknown")
+                    TargetText += $" - {cv.DegreeSubject}";
             }
-            else if (cv.StudyLevel == "First Year")
+            else
             {
-                RecommendationText = "Focus on programming fundamentals, Git, and small beginner projects.";
+                CvSummaryText = "No CV analysis available yet.";
+                CvSkillsText = "";
+                CvRecommendationsText = "";
             }
-            else if (cv.StudyLevel == "Graduate")
+
+            if (!string.IsNullOrWhiteSpace(NearbyJobsMemoryService.LastCity))
             {
-                RecommendationText = "Focus on portfolio polishing, interview preparation, and targeted job applications.";
+                NearbyJobsSummaryText =
+                    $"Last search city: {NearbyJobsMemoryService.LastCity}\n" +
+                    $"Jobs found: {NearbyJobsMemoryService.LastResultCount}";
+
+                if (NearbyJobsMemoryService.ClosestJob != null)
+                {
+                    NearbyJobsSummaryText +=
+                        $"\nClosest job: {NearbyJobsMemoryService.ClosestJob.Title} " +
+                        $"({NearbyJobsMemoryService.ClosestJob.DistanceMiles:F1} miles)";
+                }
+
+                if (NearbyJobsMemoryService.BestMatchJob != null)
+                {
+                    BestJobMatchText =
+                        $"Best Match: {NearbyJobsMemoryService.BestMatchJob.Title}\n" +
+                        $"Company: {NearbyJobsMemoryService.BestMatchJob.Company}\n" +
+                        $"Match Score: {NearbyJobsMemoryService.BestMatchJob.MatchScore}%\n" +
+                        $"Why: {NearbyJobsMemoryService.BestMatchJob.MatchSummary}";
+                }
+                else
+                {
+                    BestJobMatchText = "";
+                }
+            }
+            else
+            {
+                NearbyJobsSummaryText = "No nearby jobs search completed yet.";
+                BestJobMatchText = "";
+            }
+
+            var skills = profile.Skills ?? new List<SkillProgress>();
+
+            if (!skills.Any())
+            {
+                ReadinessText = "No skills added yet.";
+                ReadinessProgress = 0;
+                SkillGapText = "Add skills to begin tracking progress.";
+                RecommendationText = "Complete onboarding and add your skills.";
+                ResourcesText = "";
+                RoadmapText = "";
+                EstimatedTimeText = "";
+                return;
+            }
+
+            int total = skills.Count;
+            int completed = skills.Count(s => s.Status == SkillStatus.Completed);
+
+            ReadinessProgress = (double)completed / total;
+            ReadinessText = $"{completed}/{total} skills completed ({ReadinessProgress:P0})";
+
+            var missing = skills
+                .Where(s => s.Status != SkillStatus.Completed)
+                .Select(s => s.SkillName)
+                .ToList();
+
+            SkillGapText = missing.Any()
+                ? string.Join(", ", missing)
+                : "No gaps 🎉";
+
+            var nextSkill = skills
+                .Where(s => s.Status != SkillStatus.Completed)
+                .OrderBy(s => s.EstimatedHours)
+                .FirstOrDefault();
+
+            if (CVAnalysisService.LastAnalysis != null)
+            {
+                var cv = CVAnalysisService.LastAnalysis;
+
+                if (cv.StudyLevel == "Final Year")
+                {
+                    RecommendationText = "Focus on job applications, strong portfolio projects, and interview preparation.";
+                }
+                else if (cv.StudyLevel == "Second Year")
+                {
+                    RecommendationText = "Focus on building projects and strengthening core technical skills.";
+                }
+                else if (cv.StudyLevel == "First Year")
+                {
+                    RecommendationText = "Focus on programming fundamentals, Git, and small beginner projects.";
+                }
+                else if (cv.StudyLevel == "Graduate")
+                {
+                    RecommendationText = "Focus on portfolio polishing, interview preparation, and targeted job applications.";
+                }
+                else
+                {
+                    RecommendationText = nextSkill != null
+                        ? $"{nextSkill.SkillName} (Quick Win 🚀)"
+                        : "All skills completed 🎉";
+                }
             }
             else
             {
@@ -151,50 +194,44 @@ public partial class DashboardViewModel : ObservableObject
                     ? $"{nextSkill.SkillName} (Quick Win 🚀)"
                     : "All skills completed 🎉";
             }
-        }
-        else
-        {
-            RecommendationText = nextSkill != null
-                ? $"{nextSkill.SkillName} (Quick Win 🚀)"
-                : "All skills completed 🎉";
-        }
 
-        ResourcesText = nextSkill != null
-            ? $"Start learning {nextSkill.SkillName} using online tutorials, guided projects, and practice exercises."
-            : "No additional resources needed right now.";
+            ResourcesText = nextSkill != null
+                ? $"Start learning {nextSkill.SkillName} using online tutorials, guided projects, and practice exercises."
+                : "No additional resources needed right now.";
 
-        if (CVAnalysisService.LastAnalysis != null &&
-            CVAnalysisService.LastAnalysis.StudyLevel == "Final Year")
-        {
-            RoadmapText = "Build Projects → Apply for Jobs → Practice Interviews → Improve Portfolio";
-        }
-        else if (CVAnalysisService.LastAnalysis != null &&
-                 CVAnalysisService.LastAnalysis.StudyLevel == "Second Year")
-        {
-            RoadmapText = "Learn Core Skills → Build Small Projects → Improve Git/GitHub → Prepare for Placements";
-        }
-        else if (CVAnalysisService.LastAnalysis != null &&
-                 CVAnalysisService.LastAnalysis.StudyLevel == "First Year")
-        {
-            RoadmapText = "Learn Programming Basics → Practice Problem Solving → Build Beginner Projects";
-        }
-        else
-        {
-            RoadmapText = string.Join(" → ", skills.Select(s => s.SkillName));
-        }
+            if (CVAnalysisService.LastAnalysis != null &&
+                CVAnalysisService.LastAnalysis.StudyLevel == "Final Year")
+            {
+                RoadmapText = "Build Projects → Apply for Jobs → Practice Interviews → Improve Portfolio";
+            }
+            else if (CVAnalysisService.LastAnalysis != null &&
+                     CVAnalysisService.LastAnalysis.StudyLevel == "Second Year")
+            {
+                RoadmapText = "Learn Core Skills → Build Small Projects → Improve Git/GitHub → Prepare for Placements";
+            }
+            else if (CVAnalysisService.LastAnalysis != null &&
+                     CVAnalysisService.LastAnalysis.StudyLevel == "First Year")
+            {
+                RoadmapText = "Learn Programming Basics → Practice Problem Solving → Build Beginner Projects";
+            }
+            else
+            {
+                RoadmapText = string.Join(" → ", skills.Select(s => s.SkillName));
+            }
 
-        var remainingHours = skills
-            .Where(s => s.Status != SkillStatus.Completed)
-            .Sum(s => s.EstimatedHours);
+            var remainingHours = skills
+                .Where(s => s.Status != SkillStatus.Completed)
+                .Sum(s => s.EstimatedHours);
 
-        if (profile.HoursPerWeek > 0)
-        {
-            var weeks = Math.Ceiling((double)remainingHours / profile.HoursPerWeek);
-            EstimatedTimeText = $"Estimated completion: {weeks} weeks";
-        }
-        else
-        {
-            EstimatedTimeText = "Set hours per week to estimate time";
+            if (profile.HoursPerWeek > 0)
+            {
+                var weeks = Math.Ceiling((double)remainingHours / profile.HoursPerWeek);
+                EstimatedTimeText = $"Estimated completion: {weeks} weeks";
+            }
+            else
+            {
+                EstimatedTimeText = "Set hours per week to estimate time";
+            }
         }
     }
 }
