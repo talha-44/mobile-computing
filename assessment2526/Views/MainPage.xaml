@@ -84,6 +84,17 @@
                     <Label Text="{Binding BestJobMatchText}"
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#6A1B9A, Dark=#BA68C8}" />
+                    <Label Text="Missing Skills From Best Match"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                    <Label Text="{Binding BestJobMissingSkillsText}"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}" />
+                    <Button Text="Learn Missing Skills 📚"
+                            Clicked="OnLearnMissingSkillsClicked"
+                            BackgroundColor="#1565C0"
+                            TextColor="White"
+                            CornerRadius="10" />
                 </VerticalStackLayout>
             </Border>
 
@@ -198,6 +209,12 @@
             <Button Text="Nearby Jobs 📍"
                     Clicked="OnNearbyJobsClicked"
                     BackgroundColor="#6A1B9A"
+                    TextColor="White"
+                    CornerRadius="10" />
+
+            <Button Text="Learning Hub 📚"
+                    Clicked="OnLearningHubClicked"
+                    BackgroundColor="#1565C0"
                     TextColor="White"
                     CornerRadius="10" />
 

@@ -26,6 +26,7 @@ namespace assessment2526.ViewModels
 
         [ObservableProperty] private string nearbyJobsSummaryText;
         [ObservableProperty] private string bestJobMatchText;
+        [ObservableProperty] private string bestJobMissingSkillsText;
 
         public DashboardViewModel(ProfileStorageService storage)
         {
@@ -53,6 +54,7 @@ namespace assessment2526.ViewModels
                 CvRecommendationsText = "";
                 NearbyJobsSummaryText = "No nearby jobs search completed yet.";
                 BestJobMatchText = "";
+                BestJobMissingSkillsText = "";
                 return;
             }
 
@@ -117,18 +119,23 @@ namespace assessment2526.ViewModels
                         $"Company: {best.Company}\n" +
                         $"Match Score: {best.MatchScore}%\n" +
                         $"Distance: {best.DistanceMiles:F1} miles\n" +
-                        $"Why: {best.MatchSummary}\n" +
-                        $"Missing Skills: {best.MissingSkillsText}";
+                        $"Why: {best.MatchSummary}";
+
+                    BestJobMissingSkillsText = best.MissingSkillsText != "No major missing skills detected"
+                        ? best.MissingSkillsText
+                        : "No major missing skills detected";
                 }
                 else
                 {
                     BestJobMatchText = "";
+                    BestJobMissingSkillsText = "";
                 }
             }
             else
             {
                 NearbyJobsSummaryText = "No nearby jobs search completed yet.";
                 BestJobMatchText = "";
+                BestJobMissingSkillsText = "";
             }
 
             var skills = profile.Skills ?? new List<SkillProgress>();
@@ -165,12 +172,11 @@ namespace assessment2526.ViewModels
                 .OrderBy(s => s.EstimatedHours)
                 .FirstOrDefault();
 
-            if (NearbyJobsMemoryService.BestMatchJob != null &&
-                !string.IsNullOrWhiteSpace(NearbyJobsMemoryService.BestMatchJob.MissingSkillsText) &&
-                NearbyJobsMemoryService.BestMatchJob.MissingSkillsText != "No major missing skills detected")
+            if (!string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
+                BestJobMissingSkillsText != "No major missing skills detected")
             {
                 RecommendationText =
-                    $"To improve your strongest local job match, work on: {NearbyJobsMemoryService.BestMatchJob.MissingSkillsText}.";
+                    $"To improve your best local job match, work on: {BestJobMissingSkillsText}.";
             }
             else if (CVAnalysisService.LastAnalysis != null)
             {
@@ -210,11 +216,11 @@ namespace assessment2526.ViewModels
                 ? $"Start learning {nextSkill.SkillName} using online tutorials, guided projects, and practice exercises."
                 : "No additional resources needed right now.";
 
-            if (NearbyJobsMemoryService.BestMatchJob != null &&
-                NearbyJobsMemoryService.BestMatchJob.MissingSkillsText != "No major missing skills detected")
+            if (!string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
+                BestJobMissingSkillsText != "No major missing skills detected")
             {
                 RoadmapText =
-                    $"Strengthen Missing Skills → Improve Portfolio → Recheck Nearby Jobs → Apply for Roles";
+                    "Learn Missing Job Skills → Improve Portfolio → Recheck Nearby Jobs → Apply for Roles";
             }
             else if (CVAnalysisService.LastAnalysis != null &&
                      CVAnalysisService.LastAnalysis.StudyLevel == "Final Year")

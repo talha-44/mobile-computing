@@ -14,5 +14,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(NearbyJobsPage), typeof(NearbyJobsPage));
         Routing.RegisterRoute(nameof(SettingsPage), typeof(SettingsPage));
         Routing.RegisterRoute(nameof(HelpPage), typeof(HelpPage));
+        Routing.RegisterRoute(nameof(LearningHubPage), typeof(LearningHubPage));
     }
 }
