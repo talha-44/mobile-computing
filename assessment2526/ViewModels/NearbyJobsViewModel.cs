@@ -181,11 +181,20 @@ namespace assessment2526.ViewModels
         private void AddMatchScores(List<JobListing> jobs)
         {
             var cv = CVAnalysisService.LastAnalysis;
+            var detectedSkills = cv?.Skills
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList() ?? new List<string>();
+
+            var trackedRoleSkills = RoleSkillsService.GetRequiredSkills(TargetRole)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
             foreach (var job in jobs)
             {
                 int score = 0;
                 var reasons = new List<string>();
+                var missingSkills = new List<string>();
+
                 var text = $"{job.Title} {job.Description}".ToLower();
 
                 if (!string.IsNullOrWhiteSpace(TargetRole) && text.Contains(TargetRole.ToLower()))
@@ -194,17 +203,36 @@ namespace assessment2526.ViewModels
                     reasons.Add("role match");
                 }
 
-                if (cv != null)
+                foreach (var skill in detectedSkills)
                 {
-                    foreach (var skill in cv.Skills.Distinct(StringComparer.OrdinalIgnoreCase))
+                    if (text.Contains(skill.ToLower()))
                     {
-                        if (text.Contains(skill.ToLower()))
+                        score += 10;
+                        reasons.Add(skill);
+                    }
+                }
+
+                foreach (var roleSkill in trackedRoleSkills)
+                {
+                    if (text.Contains(roleSkill.ToLower()))
+                    {
+                        bool alreadyHasSkill =
+                            detectedSkills.Any(s => s.Equals(roleSkill, StringComparison.OrdinalIgnoreCase));
+
+                        if (alreadyHasSkill)
                         {
-                            score += 10;
-                            reasons.Add(skill);
+                            score += 8;
+                            reasons.Add(roleSkill);
+                        }
+                        else
+                        {
+                            missingSkills.Add(roleSkill);
                         }
                     }
+                }
 
+                if (cv != null)
+                {
                     if ((cv.StudyLevel == "Final Year" || cv.StudyLevel == "Graduate") &&
                         (text.Contains("junior") || text.Contains("graduate") || text.Contains("entry")))
                     {
@@ -229,9 +257,14 @@ namespace assessment2526.ViewModels
                     score = 20;
 
                 job.MatchScore = score;
+
                 job.MatchSummary = reasons.Any()
-                    ? string.Join(", ", reasons.Distinct())
+                    ? string.Join(", ", reasons.Distinct(StringComparer.OrdinalIgnoreCase))
                     : "basic role/location match";
+
+                job.MissingSkillsText = missingSkills.Any()
+                    ? string.Join(", ", missingSkills.Distinct(StringComparer.OrdinalIgnoreCase))
+                    : "No major missing skills detected";
             }
         }
 

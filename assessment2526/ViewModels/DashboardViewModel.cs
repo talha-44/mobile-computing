@@ -110,11 +110,15 @@ namespace assessment2526.ViewModels
 
                 if (NearbyJobsMemoryService.BestMatchJob != null)
                 {
+                    var best = NearbyJobsMemoryService.BestMatchJob;
+
                     BestJobMatchText =
-                        $"Best Match: {NearbyJobsMemoryService.BestMatchJob.Title}\n" +
-                        $"Company: {NearbyJobsMemoryService.BestMatchJob.Company}\n" +
-                        $"Match Score: {NearbyJobsMemoryService.BestMatchJob.MatchScore}%\n" +
-                        $"Why: {NearbyJobsMemoryService.BestMatchJob.MatchSummary}";
+                        $"Best Match: {best.Title}\n" +
+                        $"Company: {best.Company}\n" +
+                        $"Match Score: {best.MatchScore}%\n" +
+                        $"Distance: {best.DistanceMiles:F1} miles\n" +
+                        $"Why: {best.MatchSummary}\n" +
+                        $"Missing Skills: {best.MissingSkillsText}";
                 }
                 else
                 {
@@ -161,7 +165,14 @@ namespace assessment2526.ViewModels
                 .OrderBy(s => s.EstimatedHours)
                 .FirstOrDefault();
 
-            if (CVAnalysisService.LastAnalysis != null)
+            if (NearbyJobsMemoryService.BestMatchJob != null &&
+                !string.IsNullOrWhiteSpace(NearbyJobsMemoryService.BestMatchJob.MissingSkillsText) &&
+                NearbyJobsMemoryService.BestMatchJob.MissingSkillsText != "No major missing skills detected")
+            {
+                RecommendationText =
+                    $"To improve your strongest local job match, work on: {NearbyJobsMemoryService.BestMatchJob.MissingSkillsText}.";
+            }
+            else if (CVAnalysisService.LastAnalysis != null)
             {
                 var cv = CVAnalysisService.LastAnalysis;
 
@@ -199,8 +210,14 @@ namespace assessment2526.ViewModels
                 ? $"Start learning {nextSkill.SkillName} using online tutorials, guided projects, and practice exercises."
                 : "No additional resources needed right now.";
 
-            if (CVAnalysisService.LastAnalysis != null &&
-                CVAnalysisService.LastAnalysis.StudyLevel == "Final Year")
+            if (NearbyJobsMemoryService.BestMatchJob != null &&
+                NearbyJobsMemoryService.BestMatchJob.MissingSkillsText != "No major missing skills detected")
+            {
+                RoadmapText =
+                    $"Strengthen Missing Skills → Improve Portfolio → Recheck Nearby Jobs → Apply for Roles";
+            }
+            else if (CVAnalysisService.LastAnalysis != null &&
+                     CVAnalysisService.LastAnalysis.StudyLevel == "Final Year")
             {
                 RoadmapText = "Build Projects → Apply for Jobs → Practice Interviews → Improve Portfolio";
             }

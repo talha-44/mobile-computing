@@ -15,5 +15,7 @@
 
         public int MatchScore { get; set; }
         public string MatchSummary { get; set; } = "";
+
+        public string MissingSkillsText { get; set; } = "";
     }
 }

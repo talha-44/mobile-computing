@@ -20,8 +20,8 @@ namespace assessment2526.Services
             int resultsPerPage = 20,
             double maxDistanceMiles = 50)
         {
-            if (string.IsNullOrWhiteSpace(AppId) || AppId == "840546f7" ||
-                string.IsNullOrWhiteSpace(AppKey) || AppKey == "e139d81e07fcb39998ce6a3865deaaed")
+            if (string.IsNullOrWhiteSpace(AppId) || AppId == "YOUR_NEW_ADZUNA_APP_ID" ||
+                string.IsNullOrWhiteSpace(AppKey) || AppKey == "YOUR_NEW_ADZUNA_APP_KEY")
             {
                 throw new InvalidOperationException("Adzuna API credentials are missing. Add your app_id and app_key first.");
             }
