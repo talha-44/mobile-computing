@@ -3,27 +3,37 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="assessment2526.Views.CVScannerPage"
-    Title="CV Scanner">
+    Title="CV Scanner"
+    BackgroundColor="{AppThemeBinding Light=#F7F9FC, Dark=#121212}">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="18">
 
             <Label Text="📄 CV Scanner"
-                   FontSize="26"
+                   FontSize="{DynamicResource TitleFontSize}"
                    FontAttributes="Bold"
-                   HorizontalOptions="Center" />
+                   HorizontalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-            <Label Text="Use one of the methods below to analyse your CV."
-                   FontSize="14" />
+            <Label Text="Choose a method below to analyse your CV and extract useful career information."
+                   FontSize="{DynamicResource BodyFontSize}"
+                   TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
-            <!-- CAMERA SECTION -->
-            <Frame Padding="15"
-                   BackgroundColor="#FFF3E0"
-                   CornerRadius="12">
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFF8E1, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
                 <VerticalStackLayout Spacing="10">
 
                     <Label Text="📷 Camera Analysis"
-                           FontAttributes="Bold" />
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Label Text="Use the camera pathway to capture a CV image. OCR is prepared as the next enhancement."
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
                     <Button Text="Take Photo"
                             Command="{Binding TakePhotoCommand}"
@@ -36,16 +46,23 @@
                             TextColor="White" />
 
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
-            <!-- FILE SECTION -->
-            <Frame Padding="15"
-                   BackgroundColor="#E8F5E9"
-                   CornerRadius="12">
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#E8F5E9, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
                 <VerticalStackLayout Spacing="10">
 
                     <Label Text="📄 File Analysis"
-                           FontAttributes="Bold" />
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Label Text="Upload a .txt CV file and analyse it directly."
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
                     <Button Text="Upload CV (.txt)"
                             Command="{Binding PickFileCommand}"
@@ -58,21 +75,30 @@
                             TextColor="White" />
 
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
-            <!-- TEXT SECTION -->
-            <Frame Padding="15"
-                   BackgroundColor="#E3F2FD"
-                   CornerRadius="12">
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#E3F2FD, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
                 <VerticalStackLayout Spacing="10">
 
                     <Label Text="🧠 Text Analysis"
-                           FontAttributes="Bold" />
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Label Text="Paste CV text here for the most reliable analysis flow."
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
                     <Editor Placeholder="Paste CV text here..."
                             Text="{Binding CVText}"
                             AutoSize="TextChanges"
-                            HeightRequest="160" />
+                            HeightRequest="160"
+                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
 
                     <Button Text="Analyse Text"
                             Command="{Binding AnalyseTextCommand}"
@@ -80,28 +106,47 @@
                             TextColor="White" />
 
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
-            <!-- IMAGE PREVIEW -->
-            <Image Source="{Binding SelectedImage}"
-                   HeightRequest="200"
-                   Aspect="AspectFit" />
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="12">
+                <VerticalStackLayout Spacing="8">
 
-            <!-- RESULT -->
-            <Label Text="Analysis Result"
-                   FontAttributes="Bold" />
+                    <Label Text="Preview"
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-            <Frame Padding="10"
-                   BackgroundColor="#F5F5F5"
-                   CornerRadius="10">
+                    <Image Source="{Binding SelectedImage}"
+                           HeightRequest="200"
+                           Aspect="AspectFit" />
 
-                <ScrollView HeightRequest="260">
-                    <Label Text="{Binding AnalysisResult}"
-                           FontSize="15"
-                           TextColor="Black" />
-                </ScrollView>
+                </VerticalStackLayout>
+            </Border>
 
-            </Frame>
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+                <VerticalStackLayout Spacing="8">
+
+                    <Label Text="Analysis Result"
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <ScrollView HeightRequest="260">
+                        <Label Text="{Binding AnalysisResult}"
+                               FontSize="{DynamicResource BodyFontSize}"
+                               TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                    </ScrollView>
+
+                </VerticalStackLayout>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>

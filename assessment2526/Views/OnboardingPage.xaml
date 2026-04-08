@@ -3,96 +3,169 @@
     x:Class="assessment2526.Views.OnboardingPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Onboarding">
+    Title="Onboarding"
+    BackgroundColor="{AppThemeBinding Light=#F7F9FC, Dark=#121212}">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="18">
 
-            <Label Text="Career Coach Setup"
-                   FontSize="26"
+            <Label Text="🚀 Career Coach Setup"
+                   FontSize="{DynamicResource TitleFontSize}"
                    FontAttributes="Bold"
-                   HorizontalOptions="Center"/>
+                   HorizontalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-           
+            <Label Text="Tell us about yourself so we can personalise your roadmap, job recommendations, and learning support."
+                   FontSize="{DynamicResource BodyFontSize}"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
-            <Label Text="Personal Information"
-                   FontSize="18"
-                   FontAttributes="Bold"/>
-
-            <Entry Placeholder="Full name"
-                   Text="{Binding FullName}" />
-
-            <Label Text="Study year" />
-
-            <Picker Title="Select year"
-                    ItemsSource="{Binding StudyYears}"
-                    SelectedItem="{Binding SelectedStudyYear}" />
-
-           
-
-            <Label Text="Career Goal"
-                   FontSize="18"
-                   FontAttributes="Bold"/>
-
-            <Label Text="Target career"/>
-
-            <Picker Title="Select target career"
-                    ItemsSource="{Binding TargetRoles}"
-                    SelectedItem="{Binding SelectedTargetRole}" />
-
-
-
-            <Label Text="Hours per week for learning"
-       FontSize="18"
-       FontAttributes="Bold"/>
-
-            <HorizontalStackLayout Spacing="12"
-                       VerticalOptions="Center">
-
-                <Button Text="-"
-            WidthRequest="50"
-            HeightRequest="50"
-            FontSize="22"
-            Command="{Binding DecreaseHoursCommand}" />
-
-                <Slider Minimum="1"
-            Maximum="40"
-            Value="{Binding HoursPerWeek}"
-            HeightRequest="40"
-            HorizontalOptions="FillAndExpand"/>
-
-                <Button Text="+"
-            WidthRequest="50"
-            HeightRequest="50"
-            FontSize="22"
-            Command="{Binding IncreaseHoursCommand}" />
-
-                <Label Text="{Binding HoursPerWeek}"
-           FontSize="18"
-           WidthRequest="40"
-           HorizontalTextAlignment="Center"
-           VerticalOptions="Center"/>
-
-            </HorizontalStackLayout>
-
-
-
-            <Border Stroke="Red"
+            <!-- PERSONAL INFORMATION -->
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
-                    IsVisible="{Binding HasError}">
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
 
-                <Label Text="{Binding ErrorMessage}"
-                       TextColor="Red"
-                       Padding="10"/>
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="👤 Personal Information"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Label Text="Full Name"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+
+                    <Entry Placeholder="Enter your full name"
+                           Text="{Binding FullName}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
+                           PlaceholderColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
+                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+
+                    <Label Text="Study Year"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+
+                    <Picker Title="Select your study year"
+                            ItemsSource="{Binding StudyYears}"
+                            SelectedItem="{Binding SelectedStudyYear}"
+                            TitleColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}"
+                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+
+                </VerticalStackLayout>
 
             </Border>
 
-       
+            <!-- CAREER GOAL -->
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
 
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="🎯 Career Goal"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Label Text="Target Role"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+
+                    <Picker Title="Select your target role"
+                            ItemsSource="{Binding TargetRoles}"
+                            SelectedItem="{Binding SelectedTargetRole}"
+                            TitleColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}"
+                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- STUDY TIME -->
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="⏱ Weekly Learning Time"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Label Text="How many hours per week can you realistically spend improving your skills?"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+
+                    <HorizontalStackLayout Spacing="12"
+                                           VerticalOptions="Center">
+
+                        <Button Text="-"
+                                WidthRequest="50"
+                                HeightRequest="50"
+                                FontSize="22"
+                                Command="{Binding DecreaseHoursCommand}"
+                                BackgroundColor="#FF9500"
+                                TextColor="White" />
+
+                        <Slider Minimum="1"
+                                Maximum="40"
+                                Value="{Binding HoursPerWeek}"
+                                HeightRequest="40"
+                                HorizontalOptions="FillAndExpand" />
+
+                        <Button Text="+"
+                                WidthRequest="50"
+                                HeightRequest="50"
+                                FontSize="22"
+                                Command="{Binding IncreaseHoursCommand}"
+                                BackgroundColor="#34C759"
+                                TextColor="White" />
+
+                        <Label Text="{Binding HoursPerWeek}"
+                               FontSize="{DynamicResource SectionFontSize}"
+                               WidthRequest="40"
+                               HorizontalTextAlignment="Center"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- ERROR MESSAGE -->
+            <Border Stroke="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 10"
+                    BackgroundColor="{AppThemeBinding Light=#FFEBEE, Dark=#2A1A1A}"
+                    Padding="10"
+                    IsVisible="{Binding HasError}">
+
+                <Label Text="{Binding ErrorMessage}"
+                       FontSize="{DynamicResource BodyFontSize}"
+                       TextColor="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}" />
+
+            </Border>
+
+            <!-- SAVE BUTTON -->
             <Button Text="Save and Continue"
                     Command="{Binding SaveCommand}"
                     FontAttributes="Bold"
-                    HeightRequest="50"/>
+                    HeightRequest="52"
+                    BackgroundColor="#007AFF"
+                    TextColor="White"
+                    CornerRadius="10" />
 
         </VerticalStackLayout>
     </ScrollView>

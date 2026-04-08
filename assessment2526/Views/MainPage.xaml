@@ -188,11 +188,17 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Label Text="Quick Actions"
+                   FontSize="{DynamicResource SectionFontSize}"
+                   FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
             <Button Text="Start Onboarding"
                     Clicked="OnStartOnboardingClicked"
                     BackgroundColor="#007AFF"
                     TextColor="White"
-                    CornerRadius="10" />
+                    CornerRadius="10"
+                    IsVisible="{Binding ShowOnboardingButton}" />
 
             <Button Text="Open Skills Page"
                     Clicked="OnOpenSkillsClicked"

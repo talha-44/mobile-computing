@@ -1,60 +1,87 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage 
+<ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:vm="clr-namespace:assessment2526.ViewModels"
     x:Class="assessment2526.Views.SkillsPage"
     x:Name="SkillsPageRoot"
-    Title="Your Skills">
+    Title="Your Skills"
+    BackgroundColor="{AppThemeBinding Light=#F7F9FC, Dark=#121212}">
 
-    <VerticalStackLayout Padding="20" Spacing="15">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="18">
 
-        <Label Text="Select Your Skill Progress"
-               FontSize="20"
-               FontAttributes="Bold"
-               HorizontalOptions="Center"/>
+            <Label Text="🛠 Skill Progress"
+                   FontSize="{DynamicResource TitleFontSize}"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-        <!-- Skills List -->
-        <CollectionView ItemsSource="{Binding Skills}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Frame Padding="12"
-                   Margin="5"
-                   CornerRadius="12"
-                   HasShadow="True">
+            <Label Text="Update your technical skills to keep your dashboard, recommendations, and roadmap accurate."
+                   FontSize="{DynamicResource BodyFontSize}"
+                   TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
-                        <Grid ColumnDefinitions="Auto,*,Auto"
-                      VerticalOptions="Center">
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
 
-                            <!-- Status Icon -->
-                            <Label Text="{Binding StatusIcon}"
-                           TextColor="{Binding StatusColor}"
-                           FontSize="20"
-                           VerticalOptions="Center"
-                           Margin="0,0,10,0"/>
+                <VerticalStackLayout Spacing="12">
 
-                            <!-- Skill Name -->
-                            <Label Grid.Column="1"
-                           Text="{Binding SkillName}"
-                           FontSize="16"
-                           VerticalOptions="Center"/>
+                    <Label Text="Track each skill as Not Started, In Progress, or Completed."
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
-                            <!-- Status Picker -->
-                            <Picker Grid.Column="2"
-                            ItemsSource="{Binding BindingContext.StatusOptions, Source={x:Reference SkillsPageRoot}}"
-                            SelectedItem="{Binding Status, Mode=TwoWay}"
-                            WidthRequest="140"/>
-                        </Grid>
+                    <CollectionView ItemsSource="{Binding Skills}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                                        StrokeThickness="1"
+                                        BackgroundColor="{AppThemeBinding Light=#F9FAFB, Dark=#2A2A2A}"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="12"
+                                        Margin="0,0,0,10">
 
-                    </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          RowDefinitions="Auto,Auto"
+                                          ColumnSpacing="10"
+                                          RowSpacing="8">
 
-        <!-- Save Button -->
-        <Button Text="Save Skills"
-                Command="{Binding SaveSkillsCommand}" />
+                                        <Label Text="{Binding SkillName}"
+                                               FontSize="{DynamicResource SectionFontSize}"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-    </VerticalStackLayout>
+                                        <Label Grid.Row="1"
+                                               Text="Status"
+                                               FontSize="{DynamicResource BodyFontSize}"
+                                               TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
+                                        <Picker Grid.Column="1"
+                                                Grid.RowSpan="2"
+                                                ItemsSource="{Binding BindingContext.StatusOptions, Source={x:Reference SkillsPageRoot}}"
+                                                SelectedItem="{Binding Status, Mode=TwoWay}"
+                                                WidthRequest="150"
+                                                TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
+                                                Title="Select status" />
+
+                                    </Grid>
+
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Button Text="Save Skills"
+                            Command="{Binding SaveSkillsCommand}"
+                            BackgroundColor="#007AFF"
+                            TextColor="White"
+                            CornerRadius="10" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

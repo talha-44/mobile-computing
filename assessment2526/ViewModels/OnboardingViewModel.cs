@@ -14,16 +14,20 @@ public partial class OnboardingViewModel : ObservableObject
         _storage = storage;
         StudyYears = new List<string> { "1st year", "2nd year", "Final year", "Graduate" };
         TargetRoles = new List<string>
-{
-    "Software Engineer",
-    "Backend Engineer",
-    "Frontend Engineer",
-    "Data Analyst",
-    "Machine Learning Engineer",
-    "AI Engineer",
-    "Cybersecurity Analyst",
-    "Cloud Engineer"
-};
+
+        {
+            "Software Engineer",
+            "Backend Engineer",
+            "Frontend Engineer",
+            "Full Stack Developer",
+            "Data Analyst",
+            "Machine Learning Engineer",
+            "AI Engineer",
+            "Cybersecurity Analyst",
+            "Cloud Engineer",
+            "Mobile App Developer",
+            "DevOps Engineer"
+         };
     }
 
     public List<string> StudyYears { get; }

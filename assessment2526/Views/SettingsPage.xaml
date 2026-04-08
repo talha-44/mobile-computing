@@ -51,6 +51,11 @@
                             BackgroundColor="#007AFF"
                             TextColor="White" />
 
+                    <Button Text="Log Out"
+                            Clicked="OnLogoutClicked"
+                            BackgroundColor="#C62828"
+                            TextColor="White" />
+
                     <Label Text="{Binding StatusText}"
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />

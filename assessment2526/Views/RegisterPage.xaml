@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="assessment2526.Views.RegisterPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Create Account"
+    BackgroundColor="{AppThemeBinding Light=#F7F9FC, Dark=#121212}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="18">
+
+            <Label Text="📝 Create Account"
+                   FontSize="{DynamicResource TitleFontSize}"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+            <Label Text="Create your account and set up your personalised Career Coach profile."
+                   FontSize="{DynamicResource BodyFontSize}"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Entry Placeholder="Full name"
+                           Text="{Binding FullName}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Entry Placeholder="Email"
+                           Text="{Binding Email}"
+                           Keyboard="Email"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Entry Placeholder="Password"
+                           Text="{Binding Password}"
+                           IsPassword="True"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Picker Title="Select study year"
+                            ItemsSource="{Binding StudyYears}"
+                            SelectedItem="{Binding SelectedStudyYear}" />
+
+                    <Picker Title="Select target role"
+                            ItemsSource="{Binding TargetRoles}"
+                            SelectedItem="{Binding SelectedTargetRole}" />
+
+                    <Label Text="Hours per week"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <HorizontalStackLayout Spacing="12"
+                                           VerticalOptions="Center">
+
+                        <Button Text="-"
+                                WidthRequest="50"
+                                HeightRequest="50"
+                                FontSize="22"
+                                Command="{Binding DecreaseHoursCommand}"
+                                BackgroundColor="#FF9500"
+                                TextColor="White" />
+
+                        <Slider Minimum="1"
+                                Maximum="40"
+                                Value="{Binding HoursPerWeek}"
+                                HeightRequest="40"
+                                HorizontalOptions="FillAndExpand" />
+
+                        <Button Text="+"
+                                WidthRequest="50"
+                                HeightRequest="50"
+                                FontSize="22"
+                                Command="{Binding IncreaseHoursCommand}"
+                                BackgroundColor="#34C759"
+                                TextColor="White" />
+
+                        <Label Text="{Binding HoursPerWeek}"
+                               FontSize="{DynamicResource SectionFontSize}"
+                               WidthRequest="40"
+                               HorizontalTextAlignment="Center"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                    </HorizontalStackLayout>
+
+                    <Border Stroke="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 10"
+                            BackgroundColor="{AppThemeBinding Light=#FFEBEE, Dark=#2A1A1A}"
+                            Padding="10"
+                            IsVisible="{Binding HasError}">
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}" />
+                    </Border>
+
+                    <Button Text="Create Account"
+                            Command="{Binding RegisterCommand}"
+                            BackgroundColor="#007AFF"
+                            TextColor="White"
+                            CornerRadius="10" />
+
+                    <Button Text="Back to Login"
+                            Clicked="OnBackToLoginClicked"
+                            BackgroundColor="#546E7A"
+                            TextColor="White"
+                            CornerRadius="10" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

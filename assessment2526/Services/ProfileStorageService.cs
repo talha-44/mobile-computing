@@ -1,42 +1,66 @@
 ﻿using System.Text.Json;
 using assessment2526.Models;
 
-namespace assessment2526.Services;
-
-public class ProfileStorageService
+namespace assessment2526.Services
 {
-    private const string ProfileKey = "user_profile_v1";
-
-    public UserProfile? LoadProfile()
+    public class ProfileStorageService
     {
-        try
+        private readonly string _filePath;
+        private readonly UserAccountStorageService _accountStorageService;
+
+        public ProfileStorageService()
         {
-            var json = Preferences.Get(ProfileKey, string.Empty);
-            if (string.IsNullOrWhiteSpace(json))
+            _filePath = Path.Combine(FileSystem.AppDataDirectory, "current_profile.json");
+            _accountStorageService = new UserAccountStorageService();
+        }
+
+        public bool SaveProfile(UserProfile profile)
+        {
+            try
+            {
+                var json = JsonSerializer.Serialize(profile, new JsonSerializerOptions { WriteIndented = true });
+                File.WriteAllText(_filePath, json);
+
+                var currentEmail = UserSessionService.GetCurrentUser();
+                if (!string.IsNullOrWhiteSpace(currentEmail))
+                {
+                    _accountStorageService.UpdateUserProfile(currentEmail, profile);
+                }
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public UserProfile? LoadProfile()
+        {
+            try
+            {
+                if (!File.Exists(_filePath))
+                    return null;
+
+                var json = File.ReadAllText(_filePath);
+                return JsonSerializer.Deserialize<UserProfile>(json);
+            }
+            catch
+            {
                 return null;
-
-            return JsonSerializer.Deserialize<UserProfile>(json);
+            }
         }
-        catch
+
+        public void ClearCurrentProfile()
         {
-            // If corrupted data exists, fail safely
-            return null;
+            try
+            {
+                if (File.Exists(_filePath))
+                    File.Delete(_filePath);
+            }
+            catch
+            {
+            }
         }
     }
-
-    public bool SaveProfile(UserProfile profile)
-    {
-        try
-        {
-            var json = JsonSerializer.Serialize(profile);
-            Preferences.Set(ProfileKey, json);
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    public void ClearProfile() => Preferences.Remove(ProfileKey);
 }

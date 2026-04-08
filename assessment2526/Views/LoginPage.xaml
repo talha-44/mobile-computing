@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="assessment2526.Views.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Login"
+    BackgroundColor="{AppThemeBinding Light=#F7F9FC, Dark=#121212}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="18">
+
+            <Label Text="🔐 Career Coach Login"
+                   FontSize="{DynamicResource TitleFontSize}"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+            <Label Text="Log in to continue to your personalised dashboard."
+                   FontSize="{DynamicResource BodyFontSize}"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Email"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                    <Entry Placeholder="Enter your email"
+                           Text="{Binding Email}"
+                           Keyboard="Email"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Label Text="Password"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                    <Entry Placeholder="Enter your password"
+                           Text="{Binding Password}"
+                           IsPassword="True"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Border Stroke="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 10"
+                            BackgroundColor="{AppThemeBinding Light=#FFEBEE, Dark=#2A1A1A}"
+                            Padding="10"
+                            IsVisible="{Binding HasError}">
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}" />
+                    </Border>
+
+                    <Button Text="Log In"
+                            Command="{Binding LoginCommand}"
+                            BackgroundColor="#007AFF"
+                            TextColor="White"
+                            CornerRadius="10" />
+
+                    <Button Text="Create Account"
+                            Clicked="OnCreateAccountClicked"
+                            BackgroundColor="#34C759"
+                            TextColor="White"
+                            CornerRadius="10" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

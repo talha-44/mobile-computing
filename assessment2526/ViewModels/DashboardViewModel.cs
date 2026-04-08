@@ -28,6 +28,8 @@ namespace assessment2526.ViewModels
         [ObservableProperty] private string bestJobMatchText;
         [ObservableProperty] private string bestJobMissingSkillsText;
 
+        [ObservableProperty] private bool showOnboardingButton;
+
         public DashboardViewModel(ProfileStorageService storage)
         {
             _storage = storage;
@@ -40,6 +42,7 @@ namespace assessment2526.ViewModels
 
             if (profile == null || !profile.IsOnboardingComplete)
             {
+                ShowOnboardingButton = true;
                 WelcomeText = "Welcome! Please complete onboarding.";
                 TargetText = "";
                 ReadinessProgress = 0;
@@ -57,6 +60,8 @@ namespace assessment2526.ViewModels
                 BestJobMissingSkillsText = "";
                 return;
             }
+
+            ShowOnboardingButton = false;
 
             WelcomeText = $"Hello, {profile.FullName}!";
             TargetText = $"Target: {profile.TargetRole} ({profile.StudyYear})";
