@@ -6,7 +6,7 @@ namespace assessment2526.Services
     {
         public static CVAnalysisResult LastAnalysis { get; private set; } = new CVAnalysisResult();
 
-        public static CVAnalysisResult AnalyseText(string text)
+        public static CVAnalysisResult AnalyseText(string text, string? targetRole = null)
         {
             var result = new CVAnalysisResult();
 
@@ -18,114 +18,226 @@ namespace assessment2526.Services
 
             string lower = text.ToLower();
 
-            if (lower.Contains("final year"))
-                result.StudyLevel = "Final Year";
-            else if (lower.Contains("second year"))
-                result.StudyLevel = "Second Year";
-            else if (lower.Contains("first year"))
-                result.StudyLevel = "First Year";
-            else if (lower.Contains("graduate"))
-                result.StudyLevel = "Graduate";
-
-            if (lower.Contains("computer science"))
-                result.DegreeSubject = "Computer Science";
-            else if (lower.Contains("software engineering"))
-                result.DegreeSubject = "Software Engineering";
-            else if (lower.Contains("data science"))
-                result.DegreeSubject = "Data Science";
-            else if (lower.Contains("cyber security") || lower.Contains("cybersecurity"))
-                result.DegreeSubject = "Cyber Security";
-
-            if (lower.Contains("manchester"))
-                result.Location = "Manchester";
-            else if (lower.Contains("london"))
-                result.Location = "London";
-            else if (lower.Contains("birmingham"))
-                result.Location = "Birmingham";
-            else if (lower.Contains("leeds"))
-                result.Location = "Leeds";
-
-            if (lower.Contains("university") || lower.Contains("degree") || lower.Contains("bsc"))
-                result.EducationSummary = "Higher education details detected";
-
-            if (lower.Contains("intern") ||
-                lower.Contains("placement") ||
-                lower.Contains("work experience") ||
-                lower.Contains("retail") ||
-                lower.Contains("assistant") ||
-                lower.Contains("cashier") ||
-                lower.Contains("customer service"))
-            {
-                result.WorkExperienceSummary = "Work experience detected";
-            }
-
-            AddSkillIfFound(lower, result.Skills, "c#");
-            AddSkillIfFound(lower, result.Skills, "java");
-            AddSkillIfFound(lower, result.Skills, "python");
-            AddSkillIfFound(lower, result.Skills, "sql");
-            AddSkillIfFound(lower, result.Skills, "git");
-            AddSkillIfFound(lower, result.Skills, "github");
-            AddSkillIfFound(lower, result.Skills, "html");
-            AddSkillIfFound(lower, result.Skills, "css");
-            AddSkillIfFound(lower, result.Skills, "javascript");
-            AddSkillIfFound(lower, result.Skills, "apis");
-            AddSkillIfFound(lower, result.Skills, "rest api");
-            AddSkillIfFound(lower, result.Skills, "database");
-            AddSkillIfFound(lower, result.Skills, "oop");
-            AddSkillIfFound(lower, result.Skills, "data structures");
-
-            BuildRecommendations(result);
+            DetectStudyLevel(lower, result);
+            DetectDegreeSubject(lower, result);
+            DetectLocation(lower, result);
+            DetectEducation(lower, result);
+            DetectWorkExperience(lower, result);
+            DetectSkills(lower, result);
+            DetectStrengths(result);
+            DetectMissingSkills(result, targetRole);
+            BuildRecommendations(result, targetRole);
 
             LastAnalysis = result;
             return result;
         }
 
-        private static void AddSkillIfFound(string text, List<string> skills, string keyword)
+        private static void DetectStudyLevel(string text, CVAnalysisResult result)
         {
-            if (text.Contains(keyword) &&
-                !skills.Any(s => s.Equals(keyword, StringComparison.OrdinalIgnoreCase)))
+            if (text.Contains("final year"))
+                result.StudyLevel = "Final Year";
+            else if (text.Contains("third year"))
+                result.StudyLevel = "Final Year";
+            else if (text.Contains("second year"))
+                result.StudyLevel = "Second Year";
+            else if (text.Contains("first year"))
+                result.StudyLevel = "First Year";
+            else if (text.Contains("graduate"))
+                result.StudyLevel = "Graduate";
+        }
+
+        private static void DetectDegreeSubject(string text, CVAnalysisResult result)
+        {
+            if (text.Contains("computer science"))
+                result.DegreeSubject = "Computer Science";
+            else if (text.Contains("software engineering"))
+                result.DegreeSubject = "Software Engineering";
+            else if (text.Contains("data science"))
+                result.DegreeSubject = "Data Science";
+            else if (text.Contains("artificial intelligence"))
+                result.DegreeSubject = "Artificial Intelligence";
+            else if (text.Contains("cyber security") || text.Contains("cybersecurity"))
+                result.DegreeSubject = "Cyber Security";
+        }
+
+        private static void DetectLocation(string text, CVAnalysisResult result)
+        {
+            string[] cities =
             {
-                skills.Add(keyword);
+                "manchester", "london", "birmingham", "leeds", "liverpool",
+                "sheffield", "bristol", "nottingham", "glasgow", "edinburgh"
+            };
+
+            foreach (var city in cities)
+            {
+                if (text.Contains(city))
+                {
+                    result.Location = CapitalizeWords(city);
+                    return;
+                }
             }
         }
 
-        private static void BuildRecommendations(CVAnalysisResult result)
+        private static void DetectEducation(string text, CVAnalysisResult result)
+        {
+            if (text.Contains("bsc") || text.Contains("university") || text.Contains("degree"))
+            {
+                result.EducationSummary = "Higher education details detected";
+            }
+
+            if (text.Contains("master") || text.Contains("msc"))
+            {
+                result.EducationSummary = "Postgraduate education detected";
+            }
+        }
+
+        private static void DetectWorkExperience(string text, CVAnalysisResult result)
+        {
+            var experienceKeywords = new[]
+            {
+                "intern", "placement", "work experience", "retail", "assistant",
+                "cashier", "customer service", "developer", "freelance", "part-time"
+            };
+
+            if (experienceKeywords.Any(text.Contains))
+            {
+                result.WorkExperienceSummary = "Work experience detected";
+            }
+        }
+
+        private static void DetectSkills(string text, CVAnalysisResult result)
+        {
+            var skillKeywords = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["c#"] = "C#",
+                ["java"] = "Java",
+                ["python"] = "Python",
+                ["sql"] = "SQL",
+                ["git"] = "Git",
+                ["github"] = "GitHub",
+                ["html"] = "HTML",
+                ["css"] = "CSS",
+                ["javascript"] = "JavaScript",
+                ["apis"] = "APIs",
+                ["api"] = "APIs",
+                ["rest api"] = "APIs",
+                ["database"] = "Databases",
+                ["oop"] = "OOP",
+                ["object oriented"] = "OOP",
+                ["data structures"] = "Data Structures",
+                ["azure"] = "Azure",
+                ["aws"] = "AWS",
+                ["docker"] = "Docker",
+                ["linux"] = "Linux",
+                ["react"] = "React",
+                ["node"] = "Node.js",
+                ["machine learning"] = "Machine Learning",
+                ["ai"] = "AI",
+                ["cyber security"] = "Cyber Security",
+                ["cloud"] = "Cloud"
+            };
+
+            foreach (var entry in skillKeywords)
+            {
+                if (text.Contains(entry.Key) &&
+                    !result.Skills.Any(s => s.Equals(entry.Value, StringComparison.OrdinalIgnoreCase)))
+                {
+                    result.Skills.Add(entry.Value);
+                }
+            }
+        }
+
+        private static void DetectStrengths(CVAnalysisResult result)
+        {
+            if (result.Skills.Contains("C#") || result.Skills.Contains("Java") || result.Skills.Contains("Python"))
+                result.Strengths.Add("Programming");
+
+            if (result.Skills.Contains("HTML") || result.Skills.Contains("CSS") || result.Skills.Contains("JavaScript") || result.Skills.Contains("React"))
+                result.Strengths.Add("Web Development");
+
+            if (result.Skills.Contains("SQL") || result.Skills.Contains("Databases"))
+                result.Strengths.Add("Database Skills");
+
+            if (result.Skills.Contains("Git") || result.Skills.Contains("GitHub"))
+                result.Strengths.Add("Version Control");
+
+            if (result.Skills.Contains("Machine Learning") || result.Skills.Contains("AI"))
+                result.Strengths.Add("AI / ML");
+
+            if (result.Skills.Contains("Cloud") || result.Skills.Contains("AWS") || result.Skills.Contains("Azure"))
+                result.Strengths.Add("Cloud Technologies");
+        }
+
+        private static void DetectMissingSkills(CVAnalysisResult result, string? targetRole)
+        {
+            if (string.IsNullOrWhiteSpace(targetRole))
+                return;
+
+            var requiredSkills = RoleSkillsService.GetRequiredSkills(targetRole);
+
+            foreach (var requiredSkill in requiredSkills)
+            {
+                bool hasSkill = result.Skills.Any(s =>
+                    s.Equals(requiredSkill, StringComparison.OrdinalIgnoreCase));
+
+                if (!hasSkill)
+                {
+                    result.MissingSkills.Add(requiredSkill);
+                }
+            }
+        }
+
+        private static void BuildRecommendations(CVAnalysisResult result, string? targetRole)
         {
             if (result.StudyLevel == "Final Year")
             {
-                result.Recommendations.Add("Focus on job applications and interview preparation.");
-                result.Recommendations.Add("Build 2-3 strong portfolio projects.");
-                result.Recommendations.Add("Improve GitHub profile and CV quality.");
+                result.Recommendations.Add("Focus on job applications, technical interview preparation, and strong portfolio projects.");
             }
             else if (result.StudyLevel == "Second Year")
             {
-                result.Recommendations.Add("Strengthen core programming and database skills.");
-                result.Recommendations.Add("Build smaller portfolio projects.");
-                result.Recommendations.Add("Prepare for placement opportunities.");
+                result.Recommendations.Add("Focus on building projects and strengthening core technical skills.");
             }
             else if (result.StudyLevel == "First Year")
             {
-                result.Recommendations.Add("Focus on programming fundamentals and problem solving.");
-                result.Recommendations.Add("Learn Git and start beginner projects.");
+                result.Recommendations.Add("Focus on programming fundamentals and beginner projects.");
             }
             else if (result.StudyLevel == "Graduate")
             {
-                result.Recommendations.Add("Focus on targeted job applications and portfolio improvement.");
-                result.Recommendations.Add("Practise interview questions and technical tests.");
+                result.Recommendations.Add("Focus on targeted job applications, portfolio polish, and interview preparation.");
             }
 
-            if (!result.Skills.Contains("git", StringComparer.OrdinalIgnoreCase))
-                result.Recommendations.Add("Learn Git and GitHub for version control.");
+            if (result.Strengths.Any())
+            {
+                result.Recommendations.Add($"Your strongest current area appears to be: {result.Strengths.First()}.");
+            }
 
-            if (!result.Skills.Contains("sql", StringComparer.OrdinalIgnoreCase))
-                result.Recommendations.Add("Develop SQL and database skills.");
+            if (!string.IsNullOrWhiteSpace(targetRole) && result.MissingSkills.Any())
+            {
+                result.Recommendations.Add(
+                    $"For your target role '{targetRole}', focus next on: {string.Join(", ", result.MissingSkills.Take(3))}.");
+            }
 
-            if (!result.Skills.Contains("apis", StringComparer.OrdinalIgnoreCase) &&
-                !result.Skills.Contains("rest api", StringComparer.OrdinalIgnoreCase))
-                result.Recommendations.Add("Learn how to work with APIs.");
+            if (!result.Skills.Contains("Git"))
+                result.Recommendations.Add("Learn Git and GitHub to improve collaboration and version control skills.");
 
-            if (result.DegreeSubject == "Computer Science")
-                result.Recommendations.Add("Demonstrate practical CS skills through real-world projects.");
+            if (!result.Skills.Contains("APIs"))
+                result.Recommendations.Add("Learn APIs and backend communication, as these are highly valuable in many software roles.");
+
+            if (!result.Skills.Contains("SQL"))
+                result.Recommendations.Add("Develop SQL and database skills to improve employability.");
+
+            if (result.WorkExperienceSummary == "Not detected")
+                result.Recommendations.Add("Consider gaining practical experience through projects, internships, or part-time technical work.");
+        }
+
+        private static string CapitalizeWords(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return value;
+
+            return string.Join(" ",
+                value.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                     .Select(w => char.ToUpper(w[0]) + w.Substring(1)));
         }
     }
 }

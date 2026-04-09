@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using assessment2526.Services;
 using assessment2526.Models;
+using CareerCoach.Models;
 
 namespace assessment2526.ViewModels;
 
@@ -211,7 +212,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
         AnalysisResult =
             "📷 Photo detected.\n\n" +
             "The image was captured successfully, but image-to-text OCR is not implemented yet.\n\n" +
-            "Next enhancement:\n" +
+            "Future enhancement:\n" +
             "- Extract CV text from image\n" +
             "- Detect study level, skills, location, education, and experience automatically";
 
@@ -226,11 +227,25 @@ public class CVScannerViewModel : INotifyPropertyChanged
             return;
         }
 
-        CVAnalysisResult result = CVAnalysisService.AnalyseText(text);
+        var storage = new ProfileStorageService();
+        var profile = storage.LoadProfile();
+        string targetRole = profile?.TargetRole ?? "";
+
+        CVAnalysisResult result = CVAnalysisService.AnalyseText(text, targetRole);
+
+        UpdateProfileSkillsFromCV(result, storage, profile);
 
         string skillsText = result.Skills.Any()
             ? string.Join(", ", result.Skills)
             : "No clear skills detected";
+
+        string strengthsText = result.Strengths.Any()
+            ? string.Join(", ", result.Strengths)
+            : "No major strengths detected";
+
+        string missingSkillsText = result.MissingSkills.Any()
+            ? string.Join(", ", result.MissingSkills)
+            : "No key missing skills detected";
 
         string recommendationsText = result.Recommendations.Any()
             ? string.Join("\n• ", result.Recommendations)
@@ -242,11 +257,38 @@ public class CVScannerViewModel : INotifyPropertyChanged
             $"Location: {result.Location}\n" +
             $"Education: {result.EducationSummary}\n" +
             $"Work Experience: {result.WorkExperienceSummary}\n" +
-            $"Skills Detected: {skillsText}\n\n" +
+            $"Skills Detected: {skillsText}\n" +
+            $"Strengths: {strengthsText}\n" +
+            $"Missing Skills: {missingSkillsText}\n\n" +
             $"Recommendations:\n• {recommendationsText}\n\n" +
             "🔊 Speaking result aloud...";
 
         TriggerFeedback();
+    }
+
+    private void UpdateProfileSkillsFromCV(CVAnalysisResult result, ProfileStorageService storage, UserProfile? profile)
+    {
+        if (profile?.Skills == null || !profile.Skills.Any())
+            return;
+
+        bool changed = false;
+
+        foreach (var profileSkill in profile.Skills)
+        {
+            bool detectedInCV = result.Skills.Any(s =>
+                s.Equals(profileSkill.SkillName, StringComparison.OrdinalIgnoreCase));
+
+            if (detectedInCV && profileSkill.Status == SkillStatus.NotStarted)
+            {
+                profileSkill.Status = SkillStatus.InProgress;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            storage.SaveProfile(profile);
+        }
     }
 
     private async void TriggerFeedback()
