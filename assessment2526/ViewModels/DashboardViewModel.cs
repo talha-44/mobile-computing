@@ -43,21 +43,21 @@ namespace assessment2526.ViewModels
             if (profile == null || !profile.IsOnboardingComplete)
             {
                 ShowOnboardingButton = true;
-                WelcomeText = "Welcome! Please complete onboarding.";
-                TargetText = "";
+                WelcomeText = "Welcome! Please create or complete your profile.";
+                TargetText = "Your personalised dashboard will appear after setup.";
                 ReadinessProgress = 0;
-                ReadinessText = "";
-                SkillGapText = "";
-                RecommendationText = "";
-                ResourcesText = "";
-                RoadmapText = "";
-                EstimatedTimeText = "";
+                ReadinessText = "No progress data available yet.";
+                SkillGapText = "Complete setup to see your skill gap.";
+                RecommendationText = "Start by creating your account and setting your target role.";
+                ResourcesText = "Your learning resources will appear after setup.";
+                RoadmapText = "Your roadmap will be generated after setup.";
+                EstimatedTimeText = "Set hours per week to estimate completion time.";
                 CvSummaryText = "No CV analysis available yet.";
-                CvSkillsText = "";
-                CvRecommendationsText = "";
+                CvSkillsText = "Scan or paste your CV to detect technical skills.";
+                CvRecommendationsText = "CV-based recommendations will appear here.";
                 NearbyJobsSummaryText = "No nearby jobs search completed yet.";
-                BestJobMatchText = "";
-                BestJobMissingSkillsText = "";
+                BestJobMatchText = "Search for nearby jobs to see your best local opportunity.";
+                BestJobMissingSkillsText = "Missing job skills will appear here after job search.";
                 return;
             }
 
@@ -98,8 +98,8 @@ namespace assessment2526.ViewModels
             else
             {
                 CvSummaryText = "No CV analysis available yet.";
-                CvSkillsText = "";
-                CvRecommendationsText = "";
+                CvSkillsText = "Scan your CV to detect current strengths and technical skills.";
+                CvRecommendationsText = "CV-based recommendations will appear here after analysis.";
             }
 
             if (!string.IsNullOrWhiteSpace(NearbyJobsMemoryService.LastCity))
@@ -132,28 +132,28 @@ namespace assessment2526.ViewModels
                 }
                 else
                 {
-                    BestJobMatchText = "";
-                    BestJobMissingSkillsText = "";
+                    BestJobMatchText = "No best job match available yet.";
+                    BestJobMissingSkillsText = "No missing skills identified yet.";
                 }
             }
             else
             {
-                NearbyJobsSummaryText = "No nearby jobs search completed yet.";
-                BestJobMatchText = "";
-                BestJobMissingSkillsText = "";
+                NearbyJobsSummaryText = "Use Nearby Jobs to search live opportunities near you.";
+                BestJobMatchText = "Your strongest local opportunity will appear here after a job search.";
+                BestJobMissingSkillsText = "Missing job skills will appear here after a job search.";
             }
 
             var skills = profile.Skills ?? new List<SkillProgress>();
 
             if (!skills.Any())
             {
-                ReadinessText = "No skills added yet.";
+                ReadinessText = "No tracked skills available yet.";
                 ReadinessProgress = 0;
-                SkillGapText = "Add skills to begin tracking progress.";
-                RecommendationText = "Complete onboarding and add your skills.";
-                ResourcesText = "";
-                RoadmapText = "";
-                EstimatedTimeText = "";
+                SkillGapText = "No tracked skills available yet.";
+                RecommendationText = "Scan your CV or open the Skills page to begin tracking progress.";
+                ResourcesText = "Learning resources will appear once your skills are tracked.";
+                RoadmapText = "Your roadmap will be generated once skills are available.";
+                EstimatedTimeText = "Set hours per week and skills to estimate completion time.";
                 return;
             }
 
@@ -218,7 +218,7 @@ namespace assessment2526.ViewModels
             }
 
             ResourcesText = nextSkill != null
-                ? $"Start learning {nextSkill.SkillName} using online tutorials, guided projects, and practice exercises."
+                ? $"Start learning {nextSkill.SkillName} using the Learning Hub and guided tutorials."
                 : "No additional resources needed right now.";
 
             if (!string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
@@ -258,7 +258,7 @@ namespace assessment2526.ViewModels
             }
             else
             {
-                EstimatedTimeText = "Set hours per week to estimate time";
+                EstimatedTimeText = "Set hours per week to estimate time.";
             }
         }
     }

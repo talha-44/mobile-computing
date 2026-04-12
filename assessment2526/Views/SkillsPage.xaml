@@ -48,6 +48,10 @@
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#1565C0, Dark=#64B5F6}" />
 
+                    <Label Text="{Binding CvDetectedSkillsText}"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+
                 </VerticalStackLayout>
 
             </Border>
@@ -69,7 +73,7 @@
                                        FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-                                <Label Text="Update this skill based on your actual learning progress."
+                                <Label Text="Confirm and update this skill based on your actual progress."
                                        FontSize="{DynamicResource BodyFontSize}"
                                        TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 

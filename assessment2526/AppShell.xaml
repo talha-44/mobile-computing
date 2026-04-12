@@ -6,6 +6,13 @@
     xmlns:views="clr-namespace:assessment2526.Views"
     Title="Career Coach">
 
+    <Shell.ToolbarItems>
+        <ToolbarItem Text="Logout"
+                     Priority="0"
+                     Order="Primary"
+                     Clicked="OnLogoutClicked" />
+    </Shell.ToolbarItems>
+
     <ShellContent
         Title="Dashboard"
         Route="MainPage"

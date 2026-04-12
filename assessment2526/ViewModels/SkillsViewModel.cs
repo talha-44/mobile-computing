@@ -18,6 +18,7 @@ namespace assessment2526.ViewModels
         [ObservableProperty] private string pageSummaryText = "Track and verify your technical skills.";
         [ObservableProperty] private string progressSummaryText = "";
         [ObservableProperty] private string saveStatusText = "";
+        [ObservableProperty] private string cvDetectedSkillsText = "No CV-detected skills available yet.";
 
         public SkillsViewModel()
         {
@@ -38,6 +39,7 @@ namespace assessment2526.ViewModels
             }
 
             UpdateSummaries();
+            UpdateCvDetectedSkills();
         }
 
         private void UpdateSummaries()
@@ -52,8 +54,22 @@ namespace assessment2526.ViewModels
 
             PageSummaryText =
                 total > 0
-                    ? "Use this page to confirm what the CV scanner found and manually update your real progress."
+                    ? "Use this page to confirm what the CV scanner found and update your real learning progress."
                     : "No tracked skills found yet.";
+        }
+
+        private void UpdateCvDetectedSkills()
+        {
+            var cv = CVAnalysisService.LastAnalysis;
+
+            if (cv != null && cv.Skills.Any())
+            {
+                CvDetectedSkillsText = $"Detected from CV: {string.Join(", ", cv.Skills)}";
+            }
+            else
+            {
+                CvDetectedSkillsText = "No CV-detected skills available yet. Scan your CV to auto-detect skills.";
+            }
         }
 
         [RelayCommand]
@@ -76,6 +92,7 @@ namespace assessment2526.ViewModels
                 : "Something went wrong while saving skills.";
 
             UpdateSummaries();
+            UpdateCvDetectedSkills();
         }
     }
 }
