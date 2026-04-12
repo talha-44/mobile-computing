@@ -9,38 +9,61 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="18">
 
-            <Label Text="🔐 Career Coach Login"
-                   FontSize="{DynamicResource TitleFontSize}"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center"
-                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+            <!-- HEADER -->
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#007AFF, Dark=#1E3A5F}"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="18">
 
-            <Label Text="Log in to continue to your personalised dashboard."
-                   FontSize="{DynamicResource BodyFontSize}"
-                   HorizontalTextAlignment="Center"
-                   TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                <VerticalStackLayout Spacing="8">
 
+                    <Label Text="🔐 Career Coach Login"
+                           FontSize="{DynamicResource TitleFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+
+                    <Label Text="Log in to continue to your personalised dashboard."
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="#EAF3FF" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- LOGIN FORM -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                    StrokeShape="RoundRectangle 12"
+                    StrokeShape="RoundRectangle 14"
                     Padding="15">
 
                 <VerticalStackLayout Spacing="12">
 
+                    <Label Text="Welcome Back"
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
                     <Label Text="Email"
                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
                     <Entry Placeholder="Enter your email"
                            Text="{Binding Email}"
                            Keyboard="Email"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                           PlaceholderColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
+                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
 
                     <Label Text="Password"
                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
                     <Entry Placeholder="Enter your password"
                            Text="{Binding Password}"
                            IsPassword="True"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                           PlaceholderColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
+                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
 
                     <Border Stroke="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}"
                             StrokeThickness="1"
@@ -49,6 +72,7 @@
                             Padding="10"
                             IsVisible="{Binding HasError}">
                         <Label Text="{Binding ErrorMessage}"
+                               FontSize="{DynamicResource BodyFontSize}"
                                TextColor="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}" />
                     </Border>
 
@@ -56,13 +80,15 @@
                             Command="{Binding LoginCommand}"
                             BackgroundColor="#007AFF"
                             TextColor="White"
-                            CornerRadius="10" />
+                            CornerRadius="12"
+                            HeightRequest="50" />
 
                     <Button Text="Create Account"
                             Clicked="OnCreateAccountClicked"
                             BackgroundColor="#34C759"
                             TextColor="White"
-                            CornerRadius="10" />
+                            CornerRadius="12"
+                            HeightRequest="50" />
 
                 </VerticalStackLayout>
 

@@ -1,5 +1,4 @@
-﻿using Android.Telephony;
-using assessment2526.Models;
+﻿using assessment2526.Models;
 using assessment2526.Services;
 using CareerCoach.Models;
 using CommunityToolkit.Mvvm.ComponentModel;

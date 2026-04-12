@@ -5,13 +5,16 @@ namespace assessment2526.Views;
 
 public partial class MainPage : ContentPage
 {
+    private readonly ProfileStorageService _storageService;
     private readonly DashboardViewModel _viewModel;
 
     public MainPage()
     {
         InitializeComponent();
 
-        _viewModel = new DashboardViewModel(new ProfileStorageService());
+        _storageService = new ProfileStorageService();
+        _viewModel = new DashboardViewModel(_storageService);
+
         BindingContext = _viewModel;
     }
 

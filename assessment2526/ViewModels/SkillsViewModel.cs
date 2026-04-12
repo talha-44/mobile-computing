@@ -1,5 +1,4 @@
-﻿using assessment2526.Models;
-using assessment2526.Services;
+﻿using assessment2526.Services;
 using CareerCoach.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -13,13 +12,12 @@ namespace assessment2526.ViewModels
 
         public ObservableCollection<SkillProgress> Skills { get; set; } = new();
 
-        public List<string> AvailableSkills { get; } = new()
-        {
-            "C#", "SQL", "Git", "APIs", "Data Structures"
-        };
-
         public List<SkillStatus> StatusOptions { get; } =
             Enum.GetValues(typeof(SkillStatus)).Cast<SkillStatus>().ToList();
+
+        [ObservableProperty] private string pageSummaryText = "Track and verify your technical skills.";
+        [ObservableProperty] private string progressSummaryText = "";
+        [ObservableProperty] private string saveStatusText = "";
 
         public SkillsViewModel()
         {
@@ -38,38 +36,46 @@ namespace assessment2526.ViewModels
                 foreach (var skill in profile.Skills)
                     Skills.Add(skill);
             }
-            else
-            {
-                foreach (var skill in AvailableSkills)
-                {
-                    Skills.Add(new SkillProgress
-                    {
-                        SkillName = skill,
-                        Status = SkillStatus.NotStarted
-                    });
-                }
-            }
+
+            UpdateSummaries();
         }
+
+        private void UpdateSummaries()
+        {
+            int total = Skills.Count;
+            int completed = Skills.Count(s => s.Status == SkillStatus.Completed);
+            int inProgress = Skills.Count(s => s.Status == SkillStatus.InProgress);
+            int notStarted = Skills.Count(s => s.Status == SkillStatus.NotStarted);
+
+            ProgressSummaryText =
+                $"Completed: {completed}   |   In Progress: {inProgress}   |   Not Started: {notStarted}";
+
+            PageSummaryText =
+                total > 0
+                    ? "Use this page to confirm what the CV scanner found and manually update your real progress."
+                    : "No tracked skills found yet.";
+        }
+
         [RelayCommand]
         private void SaveSkills()
         {
             var profile = _storageService.LoadProfile();
 
             if (profile == null)
-                return;
-
-            // Track completion timestamps
-            foreach (var skill in Skills)
             {
-                if (skill.Status == SkillStatus.Completed && skill.CompletedDate == null)
-                {
-                    skill.CompletedDate = DateTime.Now;
-                }
+                SaveStatusText = "No profile found.";
+                return;
             }
 
             profile.Skills = Skills.ToList();
 
-            _storageService.SaveProfile(profile);
+            bool success = _storageService.SaveProfile(profile);
+
+            SaveStatusText = success
+                ? "Skills saved successfully."
+                : "Something went wrong while saving skills.";
+
+            UpdateSummaries();
         }
     }
 }

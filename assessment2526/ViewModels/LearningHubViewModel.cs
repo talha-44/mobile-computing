@@ -16,17 +16,13 @@ namespace assessment2526.ViewModels
         public ObservableCollection<LearningResourceItem> Resources { get; } = new();
 
         [ObservableProperty] private string selectedSkill;
-        [ObservableProperty] private string statusText = "Choose a missing skill to see recommended tutorials.";
+        [ObservableProperty] private string statusText = "Choose a missing skill and tap 'Show Resources'.";
+        [ObservableProperty] private string selectedSkillSummary = "No skill selected yet.";
 
         public LearningHubViewModel()
         {
             _storageService = new ProfileStorageService();
             LoadMissingSkills();
-        }
-
-        partial void OnSelectedSkillChanged(string value)
-        {
-            LoadResourcesForSkill(value);
         }
 
         private void LoadMissingSkills()
@@ -55,6 +51,7 @@ namespace assessment2526.ViewModels
             if (!MissingSkills.Any())
             {
                 StatusText = "You have completed all tracked skills 🎉";
+                SelectedSkillSummary = "No missing skills found.";
                 return;
             }
 
@@ -70,16 +67,31 @@ namespace assessment2526.ViewModels
             {
                 SelectedSkill = MissingSkills.First();
             }
+
+            SelectedSkillSummary = $"Selected skill: {SelectedSkill}";
+            LoadResourcesForSelectedSkill();
         }
 
-        private void LoadResourcesForSkill(string skill)
+        [RelayCommand]
+        private void ShowResources()
+        {
+            LoadResourcesForSelectedSkill();
+        }
+
+        private void LoadResourcesForSelectedSkill()
         {
             Resources.Clear();
 
-            if (string.IsNullOrWhiteSpace(skill))
+            if (string.IsNullOrWhiteSpace(SelectedSkill))
+            {
+                StatusText = "Please select a skill first.";
+                SelectedSkillSummary = "No skill selected yet.";
                 return;
+            }
 
-            var resources = LearningResourceService.GetResourcesForSkill(skill);
+            SelectedSkillSummary = $"Selected skill: {SelectedSkill}";
+
+            var resources = LearningResourceService.GetResourcesForSkill(SelectedSkill);
 
             foreach (var resource in resources)
             {
@@ -87,8 +99,8 @@ namespace assessment2526.ViewModels
             }
 
             StatusText = resources.Any()
-                ? $"Showing learning resources for {skill}."
-                : $"No learning resources found for {skill} yet.";
+                ? $"Showing learning resources for {SelectedSkill}."
+                : $"No resources found for {SelectedSkill} yet. Add this skill to the service if needed.";
         }
 
         [RelayCommand]
