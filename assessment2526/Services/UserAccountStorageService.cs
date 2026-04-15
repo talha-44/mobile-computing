@@ -97,6 +97,37 @@ namespace assessment2526.Services
             SaveUsers(users);
         }
 
+        public bool ChangePassword(string email, string currentPassword, string newPassword, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+
+            var users = LoadUsers();
+            var existingUser = users.FirstOrDefault(u =>
+                u.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+
+            if (existingUser == null)
+            {
+                errorMessage = "User account not found.";
+                return false;
+            }
+
+            if (existingUser.Password != currentPassword)
+            {
+                errorMessage = "Current password is incorrect.";
+                return false;
+            }
+
+            existingUser.Password = newPassword;
+
+            if (!SaveUsers(users))
+            {
+                errorMessage = "Failed to update password.";
+                return false;
+            }
+
+            return true;
+        }
+
         public void EnsureUserHasSkills(UserProfile profile)
         {
             if (profile.Skills != null && profile.Skills.Any())

@@ -30,6 +30,10 @@ namespace assessment2526.ViewModels
 
         [ObservableProperty] private bool showOnboardingButton;
 
+        [ObservableProperty] private string nextStepTitle;
+        [ObservableProperty] private string nextStepDescription;
+        [ObservableProperty] private string nextStepReason;
+
         public DashboardViewModel(ProfileStorageService storage)
         {
             _storage = storage;
@@ -58,6 +62,10 @@ namespace assessment2526.ViewModels
                 NearbyJobsSummaryText = "No nearby jobs search completed yet.";
                 BestJobMatchText = "Search for nearby jobs to see your best local opportunity.";
                 BestJobMissingSkillsText = "Missing job skills will appear here after job search.";
+
+                NextStepTitle = "Complete Profile Setup";
+                NextStepDescription = "Create your account profile so the app can personalise your dashboard, roadmap, and recommendations.";
+                NextStepReason = "The app needs your target role and study information before it can guide you properly.";
                 return;
             }
 
@@ -66,11 +74,13 @@ namespace assessment2526.ViewModels
             WelcomeText = $"Hello, {profile.FullName}!";
             TargetText = $"Target: {profile.TargetRole} ({profile.StudyYear})";
 
-            if (CVAnalysisService.LastAnalysis != null &&
-                (!string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.StudyLevel) ||
-                 !string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.DegreeSubject) ||
-                 CVAnalysisService.LastAnalysis.Skills.Any() ||
-                 CVAnalysisService.LastAnalysis.Recommendations.Any()))
+            bool hasCvAnalysis = CVAnalysisService.LastAnalysis != null &&
+                                 (!string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.StudyLevel) ||
+                                  !string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.DegreeSubject) ||
+                                  CVAnalysisService.LastAnalysis.Skills.Any() ||
+                                  CVAnalysisService.LastAnalysis.Recommendations.Any());
+
+            if (hasCvAnalysis)
             {
                 var cv = CVAnalysisService.LastAnalysis;
 
@@ -102,7 +112,9 @@ namespace assessment2526.ViewModels
                 CvRecommendationsText = "CV-based recommendations will appear here after analysis.";
             }
 
-            if (!string.IsNullOrWhiteSpace(NearbyJobsMemoryService.LastCity))
+            bool hasJobSearch = !string.IsNullOrWhiteSpace(NearbyJobsMemoryService.LastCity);
+
+            if (hasJobSearch)
             {
                 NearbyJobsSummaryText =
                     $"Last search city: {NearbyJobsMemoryService.LastCity}\n" +
@@ -154,11 +166,14 @@ namespace assessment2526.ViewModels
                 ResourcesText = "Learning resources will appear once your skills are tracked.";
                 RoadmapText = "Your roadmap will be generated once skills are available.";
                 EstimatedTimeText = "Set hours per week and skills to estimate completion time.";
+
+                BuildNextStepGuidance(hasCvAnalysis, hasJobSearch, skills);
                 return;
             }
 
             int total = skills.Count;
             int completed = skills.Count(s => s.Status == SkillStatus.Completed);
+            int inProgress = skills.Count(s => s.Status == SkillStatus.InProgress);
 
             ReadinessProgress = (double)completed / total;
             ReadinessText = $"{completed}/{total} skills completed ({ReadinessProgress:P0})";
@@ -183,7 +198,7 @@ namespace assessment2526.ViewModels
                 RecommendationText =
                     $"To improve your best local job match, work on: {BestJobMissingSkillsText}.";
             }
-            else if (CVAnalysisService.LastAnalysis != null)
+            else if (hasCvAnalysis)
             {
                 var cv = CVAnalysisService.LastAnalysis;
 
@@ -224,21 +239,17 @@ namespace assessment2526.ViewModels
             if (!string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
                 BestJobMissingSkillsText != "No major missing skills detected")
             {
-                RoadmapText =
-                    "Learn Missing Job Skills → Improve Portfolio → Recheck Nearby Jobs → Apply for Roles";
+                RoadmapText = "Learn Missing Job Skills → Improve Portfolio → Recheck Nearby Jobs → Apply for Roles";
             }
-            else if (CVAnalysisService.LastAnalysis != null &&
-                     CVAnalysisService.LastAnalysis.StudyLevel == "Final Year")
+            else if (hasCvAnalysis && CVAnalysisService.LastAnalysis.StudyLevel == "Final Year")
             {
                 RoadmapText = "Build Projects → Apply for Jobs → Practice Interviews → Improve Portfolio";
             }
-            else if (CVAnalysisService.LastAnalysis != null &&
-                     CVAnalysisService.LastAnalysis.StudyLevel == "Second Year")
+            else if (hasCvAnalysis && CVAnalysisService.LastAnalysis.StudyLevel == "Second Year")
             {
                 RoadmapText = "Learn Core Skills → Build Small Projects → Improve Git/GitHub → Prepare for Placements";
             }
-            else if (CVAnalysisService.LastAnalysis != null &&
-                     CVAnalysisService.LastAnalysis.StudyLevel == "First Year")
+            else if (hasCvAnalysis && CVAnalysisService.LastAnalysis.StudyLevel == "First Year")
             {
                 RoadmapText = "Learn Programming Basics → Practice Problem Solving → Build Beginner Projects";
             }
@@ -260,6 +271,70 @@ namespace assessment2526.ViewModels
             {
                 EstimatedTimeText = "Set hours per week to estimate time.";
             }
+
+            BuildNextStepGuidance(hasCvAnalysis, hasJobSearch, skills);
+        }
+
+        private void BuildNextStepGuidance(bool hasCvAnalysis, bool hasJobSearch, List<SkillProgress> skills)
+        {
+            bool hasTrackedSkills = skills.Any();
+            bool allSkillsCompleted = hasTrackedSkills && skills.All(s => s.Status == SkillStatus.Completed);
+            bool anyInProgress = hasTrackedSkills && skills.Any(s => s.Status == SkillStatus.InProgress);
+            bool hasJobMissingSkills = !string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
+                                       BestJobMissingSkillsText != "Missing job skills will appear here after a job search." &&
+                                       BestJobMissingSkillsText != "No major missing skills detected";
+
+            if (!hasCvAnalysis)
+            {
+                NextStepTitle = "Scan Your CV";
+                NextStepDescription = "Upload, paste, or capture your CV so the app can detect your current skills and background.";
+                NextStepReason = "This makes your dashboard, jobs, and learning recommendations much more personalised.";
+                return;
+            }
+
+            if (!hasTrackedSkills)
+            {
+                NextStepTitle = "Start Tracking Skills";
+                NextStepDescription = "Open the Skills page and confirm the technical skills detected from your CV.";
+                NextStepReason = "Your skill statuses drive readiness score, roadmap, and estimated completion time.";
+                return;
+            }
+
+            if (!hasJobSearch)
+            {
+                NextStepTitle = "Search Nearby Jobs";
+                NextStepDescription = "Use the Nearby Jobs page to see what employers near you are asking for.";
+                NextStepReason = "This helps the app compare your profile with real opportunities and identify missing job skills.";
+                return;
+            }
+
+            if (hasJobMissingSkills)
+            {
+                NextStepTitle = "Learn Your Missing Job Skills";
+                NextStepDescription = $"Your best local job match is missing: {BestJobMissingSkillsText}. Open Learning Hub and start with the first gap.";
+                NextStepReason = "Improving these skills will increase your job match score and employability.";
+                return;
+            }
+
+            if (anyInProgress)
+            {
+                NextStepTitle = "Complete Skills In Progress";
+                NextStepDescription = "You already have some momentum. Finish the skills currently marked as In Progress.";
+                NextStepReason = "Completing them will raise your readiness score and improve your local job fit.";
+                return;
+            }
+
+            if (allSkillsCompleted)
+            {
+                NextStepTitle = "Apply and Build Strong Projects";
+                NextStepDescription = "Your tracked skills are in a strong position. Focus on portfolio quality, interview prep, and targeted applications.";
+                NextStepReason = "At this stage, real projects and applications matter most.";
+                return;
+            }
+
+            NextStepTitle = "Update Your Skills";
+            NextStepDescription = "Review your skills and mark the most accurate progress status for each one.";
+            NextStepReason = "The more accurate your skill tracking is, the better the dashboard guidance becomes.";
         }
     }
 }
