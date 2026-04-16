@@ -2,6 +2,7 @@
 using assessment2526.Services;
 using assessment2526.ViewModels;
 using assessment2526.Views;
+using Plugin.Maui.OCR;
 
 namespace assessment2526
 {
@@ -10,6 +11,7 @@ namespace assessment2526
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
+
             builder
                 .UseMauiApp<App>()
                 .ConfigureFonts(fonts =>
@@ -19,11 +21,16 @@ namespace assessment2526
                 });
 
             builder.Services.AddSingleton<ProfileStorageService>();
+
             builder.Services.AddTransient<OnboardingViewModel>();
-            builder.Services.AddTransient<OnboardingPage>();
             builder.Services.AddTransient<DashboardViewModel>();
+
+            builder.Services.AddTransient<OnboardingPage>();
             builder.Services.AddTransient<MainPage>();
+
             builder.Services.AddSingleton<AppShell>();
+
+            builder.Services.AddSingleton(OcrPlugin.Default);
 
 #if DEBUG
             builder.Logging.AddDebug();

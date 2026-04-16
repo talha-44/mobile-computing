@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using assessment2526.Services;
 using assessment2526.Models;
 using CareerCoach.Models;
+using Plugin.Maui.OCR;
 
 namespace assessment2526.ViewModels;
 
@@ -17,6 +18,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
     private bool isImageCaptured;
     private bool isFileUploaded;
     private string uploadedFileText;
+    private byte[] capturedImageBytes;
 
     public ImageSource SelectedImage
     {
@@ -80,10 +82,11 @@ public class CVScannerViewModel : INotifyPropertyChanged
         PickFileCommand = new Command(async () => await PickFile());
         AnalyseTextCommand = new Command(AnalyseText);
         AnalyseFileCommand = new Command(AnalyseFile);
-        AnalysePhotoCommand = new Command(AnalysePhoto);
+        AnalysePhotoCommand = new Command(async () => await AnalysePhoto());
 
         AnalysisResult = "Choose a method: Take Photo, Upload CV File, or Paste CV Text.";
         uploadedFileText = string.Empty;
+        capturedImageBytes = Array.Empty<byte>();
     }
 
     private async Task TakePhoto()
@@ -114,15 +117,15 @@ public class CVScannerViewModel : INotifyPropertyChanged
                 return;
             }
 
-            var stream = await photo.OpenReadAsync();
-            SelectedImage = ImageSource.FromStream(() => stream);
+            await using var stream = await photo.OpenReadAsync();
+            capturedImageBytes = await ReadAllBytesAsync(stream);
 
+            SelectedImage = ImageSource.FromStream(() => new MemoryStream(capturedImageBytes));
             IsImageCaptured = true;
 
             AnalysisResult =
                 "📷 Photo captured successfully.\n\n" +
-                "Tap 'Analyse Photo' to continue.\n\n" +
-                "OCR is not implemented yet, so photo text cannot be extracted automatically.";
+                "Tap 'Analyse Photo' to run OCR and analyse the CV.";
         }
         catch (Exception ex)
         {
@@ -162,7 +165,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
                 return;
             }
 
-            using var stream = await file.OpenReadAsync();
+            await using var stream = await file.OpenReadAsync();
             using var reader = new StreamReader(stream);
             uploadedFileText = await reader.ReadToEndAsync();
 
@@ -201,22 +204,64 @@ public class CVScannerViewModel : INotifyPropertyChanged
         AnalyseCV(uploadedFileText);
     }
 
-    private void AnalysePhoto()
+    private async Task AnalysePhoto()
     {
-        if (!IsImageCaptured || SelectedImage == null)
+        if (!IsImageCaptured || capturedImageBytes == null || capturedImageBytes.Length == 0)
         {
             AnalysisResult = "Please take a photo first.";
             return;
         }
 
-        AnalysisResult =
-            "📷 Photo detected.\n\n" +
-            "The image was captured successfully, but image-to-text OCR is not implemented yet.\n\n" +
-            "Future enhancement:\n" +
-            "- Extract CV text from image\n" +
-            "- Detect study level, skills, location, education, and experience automatically";
+        try
+        {
+            AnalysisResult = "📷 Running OCR on captured image...";
 
-        TriggerFeedback();
+            await OcrPlugin.Default.InitAsync();
+
+            var ocrResult = await OcrPlugin.Default.RecognizeTextAsync(capturedImageBytes, tryHard: true);
+
+            if (ocrResult == null || !ocrResult.Success)
+            {
+                AnalysisResult =
+                    "OCR could not read text from this image.\n\n" +
+                    "Try again with:\n" +
+                    "- better lighting\n" +
+                    "- straighter CV photo\n" +
+                    "- closer camera distance\n" +
+                    "- larger text in frame";
+                TriggerFeedback();
+                return;
+            }
+
+            string extractedText = !string.IsNullOrWhiteSpace(ocrResult.AllText)
+                ? ocrResult.AllText
+                : string.Join(Environment.NewLine, ocrResult.Lines ?? new List<string>());
+
+            if (string.IsNullOrWhiteSpace(extractedText))
+            {
+                AnalysisResult =
+                    "OCR ran successfully but no readable text was found.\n\n" +
+                    "Try taking the photo again more clearly.";
+                TriggerFeedback();
+                return;
+            }
+
+            CVText = extractedText;
+            AnalysisResult =
+                "📷 OCR completed successfully.\n\n" +
+                "Extracted text preview:\n" +
+                extractedText[..Math.Min(300, extractedText.Length)] +
+                (extractedText.Length > 300 ? "..." : "") +
+                "\n\nNow analysing CV...";
+
+            AnalyseCV(extractedText);
+        }
+        catch (Exception ex)
+        {
+            AnalysisResult =
+                $"Photo OCR error: {ex.Message}\n\n" +
+                "If the image is unclear, try again or paste the CV text manually.";
+        }
     }
 
     private void AnalyseCV(string text)
@@ -312,6 +357,13 @@ public class CVScannerViewModel : INotifyPropertyChanged
         catch
         {
         }
+    }
+
+    private static async Task<byte[]> ReadAllBytesAsync(Stream input)
+    {
+        using var memoryStream = new MemoryStream();
+        await input.CopyToAsync(memoryStream);
+        return memoryStream.ToArray();
     }
 
     public event PropertyChangedEventHandler PropertyChanged;

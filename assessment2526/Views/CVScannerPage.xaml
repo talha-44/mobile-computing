@@ -31,7 +31,7 @@
                            FontSize="{DynamicResource SectionFontSize}"
                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-                    <Label Text="Use the camera pathway to capture a CV image. OCR is prepared as the next enhancement."
+                    <Label Text="Use the camera pathway to capture a CV image, run OCR, and analyse the detected text."
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
