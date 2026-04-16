@@ -21,6 +21,31 @@
 
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+                <VerticalStackLayout Spacing="10">
+
+                    <Label Text="Live Status"
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <HorizontalStackLayout Spacing="10">
+                        <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                           IsVisible="{Binding IsBusy}"
+                                           VerticalOptions="Center" />
+                        <Label Text="{Binding StatusMessage}"
+                               VerticalOptions="Center"
+                               FontSize="{DynamicResource BodyFontSize}"
+                               TextColor="{AppThemeBinding Light=#1565C0, Dark=#64B5F6}" />
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFF8E1, Dark=#1E1E1E}"
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
@@ -40,7 +65,7 @@
                             BackgroundColor="#FF9500"
                             TextColor="White" />
 
-                    <Button Text="Analyse Photo"
+                    <Button Text="Analyse Photo (OCR Scan)"
                             Command="{Binding AnalysePhotoCommand}"
                             BackgroundColor="#FF6F00"
                             TextColor="White" />
@@ -64,7 +89,7 @@
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
-                    <Button Text="Upload CV (.txt)"
+                    <Button Text="Upload CV (.txt) for Analysis"
                             Command="{Binding PickFileCommand}"
                             BackgroundColor="#34C759"
                             TextColor="White" />
@@ -150,5 +175,4 @@
 
         </VerticalStackLayout>
     </ScrollView>
-
 </ContentPage>

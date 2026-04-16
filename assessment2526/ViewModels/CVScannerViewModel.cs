@@ -20,6 +20,9 @@ public class CVScannerViewModel : INotifyPropertyChanged
     private string uploadedFileText;
     private byte[] capturedImageBytes;
 
+    private string statusMessage;
+    private bool isBusy;
+
     public ImageSource SelectedImage
     {
         get => selectedImage;
@@ -70,6 +73,26 @@ public class CVScannerViewModel : INotifyPropertyChanged
         }
     }
 
+    public string StatusMessage
+    {
+        get => statusMessage;
+        set
+        {
+            statusMessage = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool IsBusy
+    {
+        get => isBusy;
+        set
+        {
+            isBusy = value;
+            OnPropertyChanged();
+        }
+    }
+
     public Command TakePhotoCommand { get; }
     public Command PickFileCommand { get; }
     public Command AnalyseTextCommand { get; }
@@ -85,6 +108,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
         AnalysePhotoCommand = new Command(async () => await AnalysePhoto());
 
         AnalysisResult = "Choose a method: Take Photo, Upload CV File, or Paste CV Text.";
+        StatusMessage = "Ready to scan or analyse a CV.";
         uploadedFileText = string.Empty;
         capturedImageBytes = Array.Empty<byte>();
     }
@@ -93,16 +117,21 @@ public class CVScannerViewModel : INotifyPropertyChanged
     {
         try
         {
+            IsBusy = true;
+            StatusMessage = "Opening camera...";
+
             var status = await Permissions.RequestAsync<Permissions.Camera>();
 
             if (status != PermissionStatus.Granted)
             {
+                StatusMessage = "Camera permission denied.";
                 AnalysisResult = "Camera permission denied. Please allow camera access.";
                 return;
             }
 
             if (!MediaPicker.Default.IsCaptureSupported)
             {
+                StatusMessage = "Camera is not supported.";
                 AnalysisResult =
                     "Camera is not supported on this device or emulator.\n\n" +
                     "Use Upload CV File or Paste CV Text instead.";
@@ -113,6 +142,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
 
             if (photo == null)
             {
+                StatusMessage = "No photo was captured.";
                 AnalysisResult = "No photo was captured.";
                 return;
             }
@@ -123,15 +153,21 @@ public class CVScannerViewModel : INotifyPropertyChanged
             SelectedImage = ImageSource.FromStream(() => new MemoryStream(capturedImageBytes));
             IsImageCaptured = true;
 
+            StatusMessage = "Photo captured successfully.";
             AnalysisResult =
                 "📷 Photo captured successfully.\n\n" +
                 "Tap 'Analyse Photo' to run OCR and analyse the CV.";
         }
         catch (Exception ex)
         {
+            StatusMessage = "Camera error occurred.";
             AnalysisResult =
                 $"Camera error: {ex.Message}\n\n" +
                 "Please use Upload CV File or Paste CV Text.";
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
@@ -139,6 +175,9 @@ public class CVScannerViewModel : INotifyPropertyChanged
     {
         try
         {
+            IsBusy = true;
+            StatusMessage = "Opening file picker...";
+
             var customFileType = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
             {
                 { DevicePlatform.Android, new[] { "text/plain" } },
@@ -153,12 +192,14 @@ public class CVScannerViewModel : INotifyPropertyChanged
 
             if (file == null)
             {
+                StatusMessage = "No file selected.";
                 AnalysisResult = "No file selected.";
                 return;
             }
 
             if (!file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
             {
+                StatusMessage = "Invalid file type selected.";
                 AnalysisResult =
                     "Only .txt files are supported right now.\n\n" +
                     "For PDF or Word CVs, paste the text manually.";
@@ -172,13 +213,19 @@ public class CVScannerViewModel : INotifyPropertyChanged
             CVText = uploadedFileText;
             IsFileUploaded = true;
 
+            StatusMessage = "CV file uploaded successfully.";
             AnalysisResult =
                 "📄 CV file uploaded successfully.\n\n" +
                 "Tap 'Analyse Uploaded CV' to process the file.";
         }
         catch (Exception ex)
         {
+            StatusMessage = "File upload error occurred.";
             AnalysisResult = $"File upload error: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
@@ -186,10 +233,12 @@ public class CVScannerViewModel : INotifyPropertyChanged
     {
         if (string.IsNullOrWhiteSpace(CVText))
         {
+            StatusMessage = "No text provided.";
             AnalysisResult = "Please paste CV text first.";
             return;
         }
 
+        StatusMessage = "Analysing pasted CV text...";
         AnalyseCV(CVText);
     }
 
@@ -197,10 +246,12 @@ public class CVScannerViewModel : INotifyPropertyChanged
     {
         if (!IsFileUploaded || string.IsNullOrWhiteSpace(uploadedFileText))
         {
+            StatusMessage = "No uploaded file available.";
             AnalysisResult = "Please upload a .txt CV file first.";
             return;
         }
 
+        StatusMessage = "Analysing uploaded CV file...";
         AnalyseCV(uploadedFileText);
     }
 
@@ -208,12 +259,15 @@ public class CVScannerViewModel : INotifyPropertyChanged
     {
         if (!IsImageCaptured || capturedImageBytes == null || capturedImageBytes.Length == 0)
         {
+            StatusMessage = "No photo available to analyse.";
             AnalysisResult = "Please take a photo first.";
             return;
         }
 
         try
         {
+            IsBusy = true;
+            StatusMessage = "Running OCR on captured image...";
             AnalysisResult = "📷 Running OCR on captured image...";
 
             await OcrPlugin.Default.InitAsync();
@@ -222,6 +276,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
 
             if (ocrResult == null || !ocrResult.Success)
             {
+                StatusMessage = "OCR could not read the image clearly.";
                 AnalysisResult =
                     "OCR could not read text from this image.\n\n" +
                     "Try again with:\n" +
@@ -239,6 +294,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
 
             if (string.IsNullOrWhiteSpace(extractedText))
             {
+                StatusMessage = "No readable text found in photo.";
                 AnalysisResult =
                     "OCR ran successfully but no readable text was found.\n\n" +
                     "Try taking the photo again more clearly.";
@@ -247,20 +303,20 @@ public class CVScannerViewModel : INotifyPropertyChanged
             }
 
             CVText = extractedText;
-            AnalysisResult =
-                "📷 OCR completed successfully.\n\n" +
-                "Extracted text preview:\n" +
-                extractedText[..Math.Min(300, extractedText.Length)] +
-                (extractedText.Length > 300 ? "..." : "") +
-                "\n\nNow analysing CV...";
+            StatusMessage = "OCR completed successfully. Analysing extracted text...";
 
             AnalyseCV(extractedText);
         }
         catch (Exception ex)
         {
+            StatusMessage = "Photo OCR error occurred.";
             AnalysisResult =
                 $"Photo OCR error: {ex.Message}\n\n" +
                 "If the image is unclear, try again or paste the CV text manually.";
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
@@ -268,9 +324,12 @@ public class CVScannerViewModel : INotifyPropertyChanged
     {
         if (string.IsNullOrWhiteSpace(text))
         {
+            StatusMessage = "No CV text available for analysis.";
             AnalysisResult = "Please provide CV text to analyse.";
             return;
         }
+
+        StatusMessage = "Analysing CV content...";
 
         var storage = new ProfileStorageService();
         var profile = storage.LoadProfile();
@@ -308,6 +367,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
             $"Recommendations:\n• {recommendationsText}\n\n" +
             "🔊 Speaking result aloud...";
 
+        StatusMessage = "CV analysis completed successfully.";
         TriggerFeedback();
     }
 
