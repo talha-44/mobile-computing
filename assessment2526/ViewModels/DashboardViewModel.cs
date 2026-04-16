@@ -187,13 +187,24 @@ namespace assessment2526.ViewModels
                 ? string.Join(", ", missing)
                 : "No gaps 🎉";
 
-            var nextSkill = skills
+            var lowConfidenceSkill = skills
+                .Where(s => s.ConfidenceLevel <= 2)
+                .OrderBy(s => s.ConfidenceLevel)
+                .ThenBy(s => s.EstimatedHours)
+                .FirstOrDefault();
+
+            var nextIncompleteSkill = skills
                 .Where(s => s.Status != SkillStatus.Completed)
                 .OrderBy(s => s.EstimatedHours)
                 .FirstOrDefault();
 
-            if (!string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
-                BestJobMissingSkillsText != "No major missing skills detected")
+            if (lowConfidenceSkill != null)
+            {
+                RecommendationText =
+                    $"Strengthen {lowConfidenceSkill.SkillName} next. Your confidence is only {lowConfidenceSkill.ConfidenceLevel}/5, so this skill needs more work.";
+            }
+            else if (!string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
+                     BestJobMissingSkillsText != "No major missing skills detected")
             {
                 RecommendationText =
                     $"To improve your best local job match, work on: {BestJobMissingSkillsText}.";
@@ -220,24 +231,40 @@ namespace assessment2526.ViewModels
                 }
                 else
                 {
-                    RecommendationText = nextSkill != null
-                        ? $"{nextSkill.SkillName} (Quick Win 🚀)"
+                    RecommendationText = nextIncompleteSkill != null
+                        ? $"{nextIncompleteSkill.SkillName} (Quick Win 🚀)"
                         : "All skills completed 🎉";
                 }
             }
             else
             {
-                RecommendationText = nextSkill != null
-                    ? $"{nextSkill.SkillName} (Quick Win 🚀)"
+                RecommendationText = nextIncompleteSkill != null
+                    ? $"{nextIncompleteSkill.SkillName} (Quick Win 🚀)"
                     : "All skills completed 🎉";
             }
 
-            ResourcesText = nextSkill != null
-                ? $"Start learning {nextSkill.SkillName} using the Learning Hub and guided tutorials."
-                : "No additional resources needed right now.";
+            if (lowConfidenceSkill != null)
+            {
+                ResourcesText =
+                    $"Open the Learning Hub and revisit {lowConfidenceSkill.SkillName}. Increasing your confidence here will improve your overall readiness.";
+            }
+            else if (nextIncompleteSkill != null)
+            {
+                ResourcesText =
+                    $"Start learning {nextIncompleteSkill.SkillName} using the Learning Hub and guided tutorials.";
+            }
+            else
+            {
+                ResourcesText = "No additional resources needed right now.";
+            }
 
-            if (!string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
-                BestJobMissingSkillsText != "No major missing skills detected")
+            if (lowConfidenceSkill != null)
+            {
+                RoadmapText =
+                    $"Strengthen {lowConfidenceSkill.SkillName} → Increase confidence → Improve readiness → Apply skills in projects";
+            }
+            else if (!string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
+                     BestJobMissingSkillsText != "No major missing skills detected")
             {
                 RoadmapText = "Learn Missing Job Skills → Improve Portfolio → Recheck Nearby Jobs → Apply for Roles";
             }
@@ -259,7 +286,7 @@ namespace assessment2526.ViewModels
             }
 
             var remainingHours = skills
-                .Where(s => s.Status != SkillStatus.Completed)
+                .Where(s => s.Status != SkillStatus.Completed || s.ConfidenceLevel <= 2)
                 .Sum(s => s.EstimatedHours);
 
             if (profile.HoursPerWeek > 0)
@@ -280,8 +307,9 @@ namespace assessment2526.ViewModels
             bool hasTrackedSkills = skills.Any();
             bool allSkillsCompleted = hasTrackedSkills && skills.All(s => s.Status == SkillStatus.Completed);
             bool anyInProgress = hasTrackedSkills && skills.Any(s => s.Status == SkillStatus.InProgress);
+            bool anyLowConfidence = hasTrackedSkills && skills.Any(s => s.ConfidenceLevel <= 2);
             bool hasJobMissingSkills = !string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
-                                       BestJobMissingSkillsText != "Missing job skills will appear here after a job search." &&
+                                       BestJobMissingSkillsText != "Missing job skills will appear here after job search." &&
                                        BestJobMissingSkillsText != "No major missing skills detected";
 
             if (!hasCvAnalysis)
@@ -296,7 +324,20 @@ namespace assessment2526.ViewModels
             {
                 NextStepTitle = "Start Tracking Skills";
                 NextStepDescription = "Open the Skills page and confirm the technical skills detected from your CV.";
-                NextStepReason = "Your skill statuses drive readiness score, roadmap, and estimated completion time.";
+                NextStepReason = "Your skill statuses and confidence levels drive readiness score, roadmap, and recommendations.";
+                return;
+            }
+
+            if (anyLowConfidence)
+            {
+                var lowConfidenceSkill = skills
+                    .Where(s => s.ConfidenceLevel <= 2)
+                    .OrderBy(s => s.ConfidenceLevel)
+                    .First();
+
+                NextStepTitle = "Strengthen Low-Confidence Skills";
+                NextStepDescription = $"Focus on {lowConfidenceSkill.SkillName} next. You rated your confidence as {lowConfidenceSkill.ConfidenceLevel}/5.";
+                NextStepReason = "Low-confidence skills can hold you back even if you have already started or completed them.";
                 return;
             }
 
@@ -319,7 +360,7 @@ namespace assessment2526.ViewModels
             if (anyInProgress)
             {
                 NextStepTitle = "Complete Skills In Progress";
-                NextStepDescription = "You already have some momentum. Finish the skills currently marked as In Progress.";
+                NextStepDescription = "You already have momentum. Finish the skills currently marked as In Progress.";
                 NextStepReason = "Completing them will raise your readiness score and improve your local job fit.";
                 return;
             }
@@ -333,7 +374,7 @@ namespace assessment2526.ViewModels
             }
 
             NextStepTitle = "Update Your Skills";
-            NextStepDescription = "Review your skills and mark the most accurate progress status for each one.";
+            NextStepDescription = "Review your skills and rate both your progress and your confidence accurately.";
             NextStepReason = "The more accurate your skill tracking is, the better the dashboard guidance becomes.";
         }
     }

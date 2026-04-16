@@ -16,7 +16,7 @@ namespace assessment2526.ViewModels
         public ObservableCollection<LearningResourceItem> Resources { get; } = new();
 
         [ObservableProperty] private string selectedSkill;
-        [ObservableProperty] private string statusText = "Choose a missing skill and tap 'Show Resources'.";
+        [ObservableProperty] private string statusText = "Choose a skill to improve and view learning resources.";
         [ObservableProperty] private string selectedSkillSummary = "No skill selected yet.";
 
         public LearningHubViewModel()
@@ -25,33 +25,38 @@ namespace assessment2526.ViewModels
             LoadMissingSkills();
         }
 
-        private void LoadMissingSkills()
+        public void LoadMissingSkills()
         {
             MissingSkills.Clear();
+            Resources.Clear();
 
             var profile = _storageService.LoadProfile();
 
             if (profile?.Skills == null || !profile.Skills.Any())
             {
-                StatusText = "No skills found yet. Add and update skills first.";
+                StatusText = "No tracked skills found yet. Scan your CV or update your skills first.";
+                SelectedSkillSummary = "No missing or incomplete skills available.";
+                SelectedSkill = string.Empty;
                 return;
             }
 
-            var missingSkills = profile.Skills
-                .Where(s => s.Status != SkillStatus.Completed)
+            var incompleteSkills = profile.Skills
+                .Where(s => s.Status != SkillStatus.Completed || s.ConfidenceLevel <= 2)
                 .Select(s => s.SkillName)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(s => s)
                 .ToList();
 
-            foreach (var skill in missingSkills)
+            foreach (var skill in incompleteSkills)
             {
                 MissingSkills.Add(skill);
             }
 
             if (!MissingSkills.Any())
             {
-                StatusText = "You have completed all tracked skills 🎉";
-                SelectedSkillSummary = "No missing skills found.";
+                StatusText = "You have completed all tracked skills and your confidence is strong 🎉";
+                SelectedSkillSummary = "No missing or weak-confidence skills found.";
+                SelectedSkill = string.Empty;
                 return;
             }
 
@@ -63,13 +68,42 @@ namespace assessment2526.ViewModels
 
                 LearningHubNavigationService.Clear();
             }
-            else
+            else if (string.IsNullOrWhiteSpace(SelectedSkill) ||
+                     !MissingSkills.Any(s => s.Equals(SelectedSkill, StringComparison.OrdinalIgnoreCase)))
             {
                 SelectedSkill = MissingSkills.First();
             }
 
-            SelectedSkillSummary = $"Selected skill: {SelectedSkill}";
+            UpdateSelectedSkillSummary();
             LoadResourcesForSelectedSkill();
+        }
+
+        partial void OnSelectedSkillChanged(string value)
+        {
+            UpdateSelectedSkillSummary();
+            LoadResourcesForSelectedSkill();
+        }
+
+        private void UpdateSelectedSkillSummary()
+        {
+            if (string.IsNullOrWhiteSpace(SelectedSkill))
+            {
+                SelectedSkillSummary = "No skill selected yet.";
+                return;
+            }
+
+            var profile = _storageService.LoadProfile();
+            var skill = profile?.Skills?.FirstOrDefault(s =>
+                s.SkillName.Equals(SelectedSkill, StringComparison.OrdinalIgnoreCase));
+
+            if (skill == null)
+            {
+                SelectedSkillSummary = $"Selected skill: {SelectedSkill}";
+                return;
+            }
+
+            SelectedSkillSummary =
+                $"Selected skill: {skill.SkillName} | Status: {skill.Status} | Confidence: {skill.ConfidenceLevel}/5";
         }
 
         [RelayCommand]
@@ -85,11 +119,8 @@ namespace assessment2526.ViewModels
             if (string.IsNullOrWhiteSpace(SelectedSkill))
             {
                 StatusText = "Please select a skill first.";
-                SelectedSkillSummary = "No skill selected yet.";
                 return;
             }
-
-            SelectedSkillSummary = $"Selected skill: {SelectedSkill}";
 
             var resources = LearningResourceService.GetResourcesForSkill(SelectedSkill);
 
@@ -100,7 +131,7 @@ namespace assessment2526.ViewModels
 
             StatusText = resources.Any()
                 ? $"Showing learning resources for {SelectedSkill}."
-                : $"No resources found for {SelectedSkill} yet. Add this skill to the service if needed.";
+                : $"No resources found for {SelectedSkill} yet.";
         }
 
         [RelayCommand]
@@ -152,7 +183,12 @@ namespace assessment2526.ViewModels
             skill.Status = newStatus;
 
             if (newStatus == SkillStatus.Completed)
+            {
                 skill.CompletedDate = DateTime.Now;
+
+                if (skill.ConfidenceLevel < 3)
+                    skill.ConfidenceLevel = 3;
+            }
 
             _storageService.SaveProfile(profile);
 

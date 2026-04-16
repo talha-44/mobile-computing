@@ -4,9 +4,18 @@ namespace assessment2526.Views;
 
 public partial class LearningHubPage : ContentPage
 {
+    private readonly LearningHubViewModel _viewModel;
+
     public LearningHubPage()
     {
         InitializeComponent();
-        BindingContext = new LearningHubViewModel();
+        _viewModel = new LearningHubViewModel();
+        BindingContext = _viewModel;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _viewModel.LoadMissingSkills();
     }
 }

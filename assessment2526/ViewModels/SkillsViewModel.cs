@@ -15,6 +15,8 @@ namespace assessment2526.ViewModels
         public List<SkillStatus> StatusOptions { get; } =
             Enum.GetValues(typeof(SkillStatus)).Cast<SkillStatus>().ToList();
 
+        public List<int> ConfidenceOptions { get; } = new() { 1, 2, 3, 4, 5 };
+
         [ObservableProperty] private string pageSummaryText = "Track and verify your technical skills.";
         [ObservableProperty] private string progressSummaryText = "";
         [ObservableProperty] private string saveStatusText = "";
@@ -51,12 +53,17 @@ namespace assessment2526.ViewModels
             int inProgress = Skills.Count(s => s.Status == SkillStatus.InProgress);
             int notStarted = Skills.Count(s => s.Status == SkillStatus.NotStarted);
 
+            double averageConfidence = Skills.Any()
+                ? Skills.Average(s => s.ConfidenceLevel)
+                : 0;
+
             ProgressSummaryText =
-                $"Completed: {completed}   |   In Progress: {inProgress}   |   Not Started: {notStarted}";
+                $"Completed: {completed}   |   In Progress: {inProgress}   |   Not Started: {notStarted}\n" +
+                $"Average Confidence: {averageConfidence:F1}/5";
 
             PageSummaryText =
                 total > 0
-                    ? "Use this page to confirm what the CV scanner found and update your real learning progress."
+                    ? "Use this page to confirm what the CV scanner found, update your real progress, and rate how confident you are in each skill."
                     : "No tracked skills found yet. Scan your CV first or add skills through your profile flow.";
         }
 

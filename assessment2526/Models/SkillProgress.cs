@@ -11,16 +11,19 @@ namespace CareerCoach.Models
 
     public class SkillProgress
     {
-        public string SkillName { get; set; }
-        public SkillStatus Status { get; set; }
+        public string SkillName { get; set; } = string.Empty;
 
-        // NEW: Estimated time to learn this skill
+        public SkillStatus Status { get; set; } = SkillStatus.NotStarted;
+
+        public int ConfidenceLevel { get; set; } = 1;
+
+        // Estimated time to learn this skill
         public int EstimatedHours { get; set; } = 10;
 
-        // NEW: Track completion date
+        // Track completion date
         public DateTime? CompletedDate { get; set; }
 
-        // NEW: UI Color
+        // UI Color
         public Color StatusColor => Status switch
         {
             SkillStatus.Completed => Colors.Green,
@@ -29,13 +32,24 @@ namespace CareerCoach.Models
             _ => Colors.Gray
         };
 
-        // NEW: UI Icon
+        // UI Icon
         public string StatusIcon => Status switch
         {
             SkillStatus.Completed => "✔",
             SkillStatus.InProgress => "⏳",
             SkillStatus.NotStarted => "✖",
             _ => "?"
+        };
+        
+
+        public string ConfidenceText => ConfidenceLevel switch
+        {
+            1 => "Very Low",
+            2 => "Low",
+            3 => "Medium",
+            4 => "High",
+            5 => "Very High",
+            _ => "Unknown"
         };
     }
 }

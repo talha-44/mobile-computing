@@ -330,15 +330,26 @@ public class CVScannerViewModel : INotifyPropertyChanged
                 profile.Skills.Add(new SkillProgress
                 {
                     SkillName = detectedSkill,
-                    Status = SkillStatus.InProgress
+                    Status = SkillStatus.InProgress,
+                    ConfidenceLevel = 2,
+                    EstimatedHours = 8
                 });
 
                 changed = true;
             }
-            else if (existingSkill.Status == SkillStatus.NotStarted)
+            else
             {
-                existingSkill.Status = SkillStatus.InProgress;
-                changed = true;
+                if (existingSkill.Status == SkillStatus.NotStarted)
+                {
+                    existingSkill.Status = SkillStatus.InProgress;
+                    changed = true;
+                }
+
+                if (existingSkill.ConfidenceLevel == 0)
+                {
+                    existingSkill.ConfidenceLevel = 2;
+                    changed = true;
+                }
             }
         }
 

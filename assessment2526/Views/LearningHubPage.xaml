@@ -22,7 +22,7 @@
                            FontAttributes="Bold"
                            TextColor="White" />
 
-                    <Label Text="Improve missing skills with guided tutorials and track your progress."
+                    <Label Text="Improve incomplete or low-confidence skills with guided tutorials and track your progress."
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="#EAF3FF" />
 
@@ -147,5 +147,4 @@
 
         </VerticalStackLayout>
     </ScrollView>
-
 </ContentPage>

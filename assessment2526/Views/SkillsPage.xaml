@@ -73,13 +73,28 @@
                                        FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-                                <Label Text="Confirm and update this skill based on your actual progress."
+                                <Label Text="Update your learning progress and how confident you feel in this skill."
                                        FontSize="{DynamicResource BodyFontSize}"
                                        TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+
+                                <Label Text="Status"
+                                       FontSize="{DynamicResource BodyFontSize}"
+                                       TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
                                 <Picker ItemsSource="{Binding BindingContext.StatusOptions, Source={x:Reference SkillsPageRoot}}"
                                         SelectedItem="{Binding Status, Mode=TwoWay}"
                                         Title="Select status"
+                                        TitleColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
+                                        TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
+                                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+
+                                <Label Text="Confidence Level (1 = low, 5 = high)"
+                                       FontSize="{DynamicResource BodyFontSize}"
+                                       TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                                <Picker ItemsSource="{Binding BindingContext.ConfidenceOptions, Source={x:Reference SkillsPageRoot}}"
+                                        SelectedItem="{Binding ConfidenceLevel, Mode=TwoWay}"
+                                        Title="Select confidence"
                                         TitleColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
                                         TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
                                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
