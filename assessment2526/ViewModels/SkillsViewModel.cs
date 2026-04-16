@@ -26,14 +26,16 @@ namespace assessment2526.ViewModels
             LoadSkills();
         }
 
-        private void LoadSkills()
+        public void LoadSkills()
         {
             var profile = _storageService.LoadProfile();
 
             Skills.Clear();
 
-            if (profile != null && profile.Skills != null && profile.Skills.Any())
+            if (profile != null)
             {
+                profile.Skills ??= new List<SkillProgress>();
+
                 foreach (var skill in profile.Skills)
                     Skills.Add(skill);
             }
@@ -55,7 +57,7 @@ namespace assessment2526.ViewModels
             PageSummaryText =
                 total > 0
                     ? "Use this page to confirm what the CV scanner found and update your real learning progress."
-                    : "No tracked skills found yet.";
+                    : "No tracked skills found yet. Scan your CV first or add skills through your profile flow.";
         }
 
         private void UpdateCvDetectedSkills()

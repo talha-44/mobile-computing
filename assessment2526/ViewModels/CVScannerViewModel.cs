@@ -313,19 +313,31 @@ public class CVScannerViewModel : INotifyPropertyChanged
 
     private void UpdateProfileSkillsFromCV(CVAnalysisResult result, ProfileStorageService storage, UserProfile? profile)
     {
-        if (profile?.Skills == null || !profile.Skills.Any())
+        if (profile == null)
             return;
+
+        profile.Skills ??= new List<SkillProgress>();
 
         bool changed = false;
 
-        foreach (var profileSkill in profile.Skills)
+        foreach (var detectedSkill in result.Skills)
         {
-            bool detectedInCV = result.Skills.Any(s =>
-                s.Equals(profileSkill.SkillName, StringComparison.OrdinalIgnoreCase));
+            var existingSkill = profile.Skills.FirstOrDefault(s =>
+                s.SkillName.Equals(detectedSkill, StringComparison.OrdinalIgnoreCase));
 
-            if (detectedInCV && profileSkill.Status == SkillStatus.NotStarted)
+            if (existingSkill == null)
             {
-                profileSkill.Status = SkillStatus.InProgress;
+                profile.Skills.Add(new SkillProgress
+                {
+                    SkillName = detectedSkill,
+                    Status = SkillStatus.InProgress
+                });
+
+                changed = true;
+            }
+            else if (existingSkill.Status == SkillStatus.NotStarted)
+            {
+                existingSkill.Status = SkillStatus.InProgress;
                 changed = true;
             }
         }

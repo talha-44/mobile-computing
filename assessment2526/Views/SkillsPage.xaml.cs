@@ -4,10 +4,18 @@ namespace assessment2526.Views;
 
 public partial class SkillsPage : ContentPage
 {
+    private readonly SkillsViewModel _viewModel;
+
     public SkillsPage()
     {
         InitializeComponent();
+        _viewModel = new SkillsViewModel();
+        BindingContext = _viewModel;
+    }
 
-        BindingContext = new SkillsViewModel();
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _viewModel.LoadSkills();
     }
 }
