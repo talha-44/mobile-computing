@@ -46,6 +46,9 @@
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                     StrokeShape="RoundRectangle 14"
                     Padding="15">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnNextStepTapped" />
+                </Border.GestureRecognizers>
 
                 <VerticalStackLayout Spacing="8">
 
@@ -66,6 +69,10 @@
                     <Label Text="{Binding NextStepReason}"
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />
+
+                    <Label Text="Tap to open learning support →"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#1565C0, Dark=#64B5F6}" />
 
                 </VerticalStackLayout>
 
@@ -179,6 +186,9 @@
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                         StrokeShape="RoundRectangle 14"
                         Padding="14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnFocusTapped" />
+                    </Border.GestureRecognizers>
 
                     <VerticalStackLayout Spacing="8">
                         <Label Text="🎯 Focus"
@@ -201,6 +211,9 @@
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                         StrokeShape="RoundRectangle 14"
                         Padding="14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSkillGapTapped" />
+                    </Border.GestureRecognizers>
 
                     <VerticalStackLayout Spacing="8">
                         <Label Text="❌ Skill Gap"
@@ -231,6 +244,9 @@
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                         StrokeShape="RoundRectangle 14"
                         Padding="14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCvSummaryTapped" />
+                    </Border.GestureRecognizers>
 
                     <VerticalStackLayout Spacing="8">
 
@@ -245,11 +261,9 @@
                                MaxLines="2"
                                TextColor="{AppThemeBinding Light=#1565C0, Dark=#64B5F6}" />
 
-                        <Button Text="Open CV Scanner"
-                                Clicked="OnScanCVClicked"
-                                BackgroundColor="#FF9500"
-                                TextColor="White"
-                                CornerRadius="12" />
+                        <Label Text="Tap to view CV analysis →"
+                               FontSize="{DynamicResource BodyFontSize}"
+                               TextColor="{AppThemeBinding Light=#1565C0, Dark=#64B5F6}" />
 
                     </VerticalStackLayout>
 
@@ -260,6 +274,9 @@
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                         StrokeShape="RoundRectangle 14"
                         Padding="14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnJobMatchTapped" />
+                    </Border.GestureRecognizers>
 
                     <VerticalStackLayout Spacing="8">
 
@@ -280,11 +297,9 @@
                                MaxLines="2"
                                TextColor="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}" />
 
-                        <Button Text="Learn Missing Skills 📚"
-                                Clicked="OnLearnMissingSkillsClicked"
-                                BackgroundColor="#1565C0"
-                                TextColor="White"
-                                CornerRadius="12" />
+                        <Label Text="Tap to explore nearby jobs →"
+                               FontSize="{DynamicResource BodyFontSize}"
+                               TextColor="{AppThemeBinding Light=#6A1B9A, Dark=#BA68C8}" />
 
                     </VerticalStackLayout>
 
@@ -295,6 +310,9 @@
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                         StrokeShape="RoundRectangle 14"
                         Padding="14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRoadmapTapped" />
+                    </Border.GestureRecognizers>
 
                     <VerticalStackLayout Spacing="8">
 
@@ -307,6 +325,10 @@
                                FontSize="{DynamicResource BodyFontSize}"
                                LineBreakMode="TailTruncation"
                                MaxLines="3"
+                               TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+
+                        <Label Text="Tap to review your skills →"
+                               FontSize="{DynamicResource BodyFontSize}"
                                TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
                     </VerticalStackLayout>

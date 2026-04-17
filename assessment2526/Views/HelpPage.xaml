@@ -9,15 +9,26 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="18">
 
-            <Label Text="❓ Help &amp; How to Use"
-                   FontSize="{DynamicResource TitleFontSize}"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center"
-                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#546E7A, Dark=#263238}"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="18">
 
-            <Label Text="This page explains how to use each feature of Career Coach."
-                   FontSize="{DynamicResource BodyFontSize}"
-                   TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                <VerticalStackLayout Spacing="8">
+
+                    <Label Text="❓ Help &amp; How to Use"
+                           FontSize="{DynamicResource TitleFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+
+                    <Label Text="This page explains how to use the main features of Career Coach."
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="#ECEFF1" />
+
+                </VerticalStackLayout>
+
+            </Border>
 
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
@@ -25,11 +36,11 @@
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="1. Complete Onboarding"
+                    <Label Text="1. Create Your Profile"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource SectionFontSize}"
                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
-                    <Label Text="Enter your name, study year, target role, and weekly study hours. This personalises the dashboard and recommendations."
+                    <Label Text="Enter your details, study year, target role, and weekly study time. This personalises your dashboard and recommendations."
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                 </VerticalStackLayout>
@@ -41,11 +52,11 @@
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="2. Update Skills"
+                    <Label Text="2. Scan Your CV"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource SectionFontSize}"
                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
-                    <Label Text="Mark each skill as Not Started, In Progress, or Completed. The app uses this to calculate your readiness score and roadmap."
+                    <Label Text="Use text input, file upload, or camera OCR to analyse your CV. The app detects skills, study level, education, and recommendations."
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                 </VerticalStackLayout>
@@ -57,11 +68,11 @@
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="3. Scan or Upload CV"
+                    <Label Text="3. Review Skills"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource SectionFontSize}"
                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
-                    <Label Text="Use text input, file upload, or the camera feature path to analyse your CV and extract study level, skills, location, and recommendations."
+                    <Label Text="Confirm your tracked skills, update progress, and rate your confidence level from 1 to 5. This improves the app’s guidance."
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                 </VerticalStackLayout>
@@ -73,11 +84,11 @@
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="4. Find Nearby Jobs"
+                    <Label Text="4. Search Nearby Jobs"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource SectionFontSize}"
                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
-                    <Label Text="Use GPS to find live jobs near your location. Results are filtered within 50 miles and ranked by match score and distance."
+                    <Label Text="Use GPS or type a city to find nearby live job opportunities. The app compares your profile with jobs and shows missing skills."
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                 </VerticalStackLayout>
@@ -89,11 +100,43 @@
                     StrokeShape="RoundRectangle 12"
                     Padding="15">
                 <VerticalStackLayout Spacing="8">
-                    <Label Text="5. Accessibility"
+                    <Label Text="5. Use the Learning Hub"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource SectionFontSize}"
                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
-                    <Label Text="Use the Settings page to enable dark mode and change text size for better readability and accessibility."
+                    <Label Text="Open learning resources for incomplete or low-confidence skills. Mark skills as In Progress or Completed as you improve."
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="6. Dashboard Navigation"
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                    <Label Text="Tap dashboard cards such as Next Step, Focus, Skill Gap, CV Summary, Job Match, and Roadmap to move directly to the most relevant page."
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="15">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="7. Accessibility and Settings"
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                    <Label Text="Use Settings to enable dark mode, change text size, and manage your password. The app also supports text-to-speech and vibration feedback."
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                 </VerticalStackLayout>
@@ -101,5 +144,4 @@
 
         </VerticalStackLayout>
     </ScrollView>
-
 </ContentPage>

@@ -71,6 +71,36 @@ public partial class MainPage : ContentPage
         await Shell.Current.GoToAsync(nameof(LearningHubPage));
     }
 
+    private async void OnNextStepTapped(object sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(LearningHubPage));
+    }
+
+    private async void OnFocusTapped(object sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(LearningHubPage));
+    }
+
+    private async void OnSkillGapTapped(object sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(SkillsPage));
+    }
+
+    private async void OnCvSummaryTapped(object sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(CVScannerPage));
+    }
+
+    private async void OnJobMatchTapped(object sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(NearbyJobsPage));
+    }
+
+    private async void OnRoadmapTapped(object sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(SkillsPage));
+    }
+
     private async void OnSettingsClicked(object sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(SettingsPage));
