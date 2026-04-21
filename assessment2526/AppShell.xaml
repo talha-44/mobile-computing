@@ -7,15 +7,37 @@
     Title="Career Coach">
 
     <Shell.ToolbarItems>
-        <ToolbarItem Text="Logout"
+        <ToolbarItem Text="Log Out"
                      Priority="0"
                      Order="Primary"
                      Clicked="OnLogoutClicked" />
     </Shell.ToolbarItems>
 
-    <ShellContent
-        Title="Dashboard"
-        Route="MainPage"
-        ContentTemplate="{DataTemplate views:MainPage}" />
+    <TabBar>
 
+        <ShellContent
+            Title="Home"
+            Icon="home.png"
+            Route="MainPage"
+            ContentTemplate="{DataTemplate views:MainPage}" />
+
+        <ShellContent
+            Title="CV"
+            Icon="cv.png"
+            Route="CVScannerPage"
+            ContentTemplate="{DataTemplate views:CVScannerPage}" />
+
+        <ShellContent
+            Title="Skills"
+            Icon="skills.png"
+            Route="SkillsPage"
+            ContentTemplate="{DataTemplate views:SkillsPage}" />
+
+        <ShellContent
+            Title="Jobs"
+            Icon="jobs.png"
+            Route="NearbyJobsPage"
+            ContentTemplate="{DataTemplate views:NearbyJobsPage}" />
+
+    </TabBar>
 </Shell>

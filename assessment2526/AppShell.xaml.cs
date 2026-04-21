@@ -9,13 +9,10 @@ public partial class AppShell : Shell
     {
         InitializeComponent();
 
-        Routing.RegisterRoute(nameof(OnboardingPage), typeof(OnboardingPage));
-        Routing.RegisterRoute(nameof(SkillsPage), typeof(SkillsPage));
-        Routing.RegisterRoute(nameof(CVScannerPage), typeof(CVScannerPage));
-        Routing.RegisterRoute(nameof(NearbyJobsPage), typeof(NearbyJobsPage));
         Routing.RegisterRoute(nameof(LearningHubPage), typeof(LearningHubPage));
         Routing.RegisterRoute(nameof(SettingsPage), typeof(SettingsPage));
         Routing.RegisterRoute(nameof(HelpPage), typeof(HelpPage));
+        Routing.RegisterRoute(nameof(OnboardingPage), typeof(OnboardingPage));
     }
 
     private void OnLogoutClicked(object sender, EventArgs e)
