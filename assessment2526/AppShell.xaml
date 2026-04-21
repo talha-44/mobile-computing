@@ -4,7 +4,17 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:assessment2526.Views"
-    Title="Career Coach">
+    Title="Career Coach"
+    Shell.NavBarHasShadow="False"
+    Shell.BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1A1A1A}"
+    Shell.ForegroundColor="{AppThemeBinding Light=#007AFF, Dark=#64B5F6}"
+    Shell.TitleColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
+    Shell.DisabledColor="Gray"
+    Shell.UnselectedColor="{AppThemeBinding Light=#7A7A7A, Dark=#A0A0A0}"
+    Shell.TabBarBackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1A1A1A}"
+    Shell.TabBarForegroundColor="{AppThemeBinding Light=#007AFF, Dark=#64B5F6}"
+    Shell.TabBarTitleColor="{AppThemeBinding Light=#007AFF, Dark=#64B5F6}"
+    Shell.TabBarUnselectedColor="{AppThemeBinding Light=#7A7A7A, Dark=#A0A0A0}">
 
     <Shell.ToolbarItems>
         <ToolbarItem Text="Log Out"
@@ -17,27 +27,28 @@
 
         <ShellContent
             Title="Home"
-            Icon="home.png"
             Route="MainPage"
             ContentTemplate="{DataTemplate views:MainPage}" />
 
         <ShellContent
             Title="CV"
-            Icon="cv.png"
             Route="CVScannerPage"
             ContentTemplate="{DataTemplate views:CVScannerPage}" />
 
         <ShellContent
             Title="Skills"
-            Icon="skills.png"
             Route="SkillsPage"
             ContentTemplate="{DataTemplate views:SkillsPage}" />
 
         <ShellContent
             Title="Jobs"
-            Icon="jobs.png"
             Route="NearbyJobsPage"
             ContentTemplate="{DataTemplate views:NearbyJobsPage}" />
+
+        <ShellContent
+            Title="Settings"
+            Route="SettingsPage"
+            ContentTemplate="{DataTemplate views:SettingsPage}" />
 
     </TabBar>
 </Shell>

@@ -22,9 +22,38 @@
                            FontAttributes="Bold"
                            TextColor="White" />
 
-                    <Label Text="Manage your account preferences and accessibility options."
+                    <Label Text="Manage preferences, accessibility, support, and account security."
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="#E3F2FD" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- QUICK SUPPORT -->
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="15">
+
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Support"
+                           FontAttributes="Bold"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Label Text="Need help understanding the app or what to do next?"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+
+                    <Button Text="Open Help Page ❓"
+                            Clicked="OnOpenHelpClicked"
+                            BackgroundColor="#546E7A"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="50" />
 
                 </VerticalStackLayout>
 
@@ -34,7 +63,7 @@
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                    StrokeShape="RoundRectangle 14"
+                    StrokeShape="RoundRectangle 16"
                     Padding="15">
 
                 <VerticalStackLayout Spacing="12">
@@ -61,7 +90,7 @@
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                    StrokeShape="RoundRectangle 14"
+                    StrokeShape="RoundRectangle 16"
                     Padding="15">
 
                 <VerticalStackLayout Spacing="12">
@@ -101,11 +130,11 @@
 
             </Border>
 
-            <!-- CHANGE PASSWORD -->
+            <!-- SECURITY -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                    StrokeShape="RoundRectangle 14"
+                    StrokeShape="RoundRectangle 16"
                     Padding="15">
 
                 <VerticalStackLayout Spacing="12">
@@ -147,28 +176,6 @@
 
             </Border>
 
-            <!-- ABOUT -->
-            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
-                    StrokeThickness="1"
-                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                    StrokeShape="RoundRectangle 14"
-                    Padding="15">
-
-                <VerticalStackLayout Spacing="8">
-
-                    <Label Text="About"
-                           FontAttributes="Bold"
-                           FontSize="{DynamicResource SectionFontSize}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
-
-                    <Label Text="Career Coach helps students identify skill gaps, explore nearby opportunities, and follow targeted learning recommendations."
-                           FontSize="{DynamicResource BodyFontSize}"
-                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
-
-                </VerticalStackLayout>
-
-            </Border>
-
             <Label Text="{Binding StatusText}"
                    FontSize="{DynamicResource BodyFontSize}"
                    HorizontalTextAlignment="Center"
@@ -176,5 +183,4 @@
 
         </VerticalStackLayout>
     </ScrollView>
-
 </ContentPage>
