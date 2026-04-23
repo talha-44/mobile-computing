@@ -27,26 +27,31 @@
 
         <ShellContent
             Title="Home"
+            Icon="home.svg"
             Route="MainPage"
             ContentTemplate="{DataTemplate views:MainPage}" />
 
         <ShellContent
             Title="CV"
+            Icon="cv.svg"
             Route="CVScannerPage"
             ContentTemplate="{DataTemplate views:CVScannerPage}" />
 
         <ShellContent
             Title="Skills"
+            Icon="skills.svg"
             Route="SkillsPage"
             ContentTemplate="{DataTemplate views:SkillsPage}" />
 
         <ShellContent
             Title="Jobs"
+            Icon="jobs.svg"
             Route="NearbyJobsPage"
             ContentTemplate="{DataTemplate views:NearbyJobsPage}" />
 
         <ShellContent
             Title="Settings"
+            Icon="settings.svg"
             Route="SettingsPage"
             ContentTemplate="{DataTemplate views:SettingsPage}" />
 
