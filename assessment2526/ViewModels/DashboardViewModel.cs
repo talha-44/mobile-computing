@@ -14,6 +14,10 @@ namespace assessment2526.ViewModels
         [ObservableProperty] private double readinessProgress;
         [ObservableProperty] private string readinessText;
 
+        [ObservableProperty] private int careerReadinessScore;
+        [ObservableProperty] private string careerReadinessText;
+        [ObservableProperty] private string readinessBadgeText;
+
         [ObservableProperty] private string skillGapText;
         [ObservableProperty] private string recommendationText;
         [ObservableProperty] private string resourcesText;
@@ -53,6 +57,11 @@ namespace assessment2526.ViewModels
 
                 ReadinessProgress = 0;
                 ReadinessText = "No progress yet";
+
+                CareerReadinessScore = 0;
+                CareerReadinessText = "0/100";
+                ReadinessBadgeText = "Getting Started";
+
                 SkillGapText = "Profile setup needed";
                 RecommendationText = "Create your profile";
                 ResourcesText = "Resources appear after setup";
@@ -86,7 +95,7 @@ namespace assessment2526.ViewModels
 
             if (hasCvAnalysis)
             {
-                var cv = CVAnalysisService.LastAnalysis;
+                var cv = CVAnalysisService.LastAnalysis!;
 
                 CvSummaryText =
                     $"{SafeValue(cv.StudyLevel)} • {SafeValue(cv.DegreeSubject)} • {SafeValue(cv.Location)}";
@@ -117,8 +126,7 @@ namespace assessment2526.ViewModels
                 {
                     var best = NearbyJobsMemoryService.BestMatchJob;
 
-                    BestJobMatchText =
-                        $"{best.Title} • {best.MatchScore}% match";
+                    BestJobMatchText = $"{best.Title} • {best.MatchScore}% match";
 
                     BestJobMissingSkillsText =
                         best.MissingSkillsText != "No major missing skills detected"
@@ -144,6 +152,11 @@ namespace assessment2526.ViewModels
             {
                 ReadinessProgress = 0;
                 ReadinessText = "No tracked skills yet";
+
+                CareerReadinessScore = hasCvAnalysis ? 20 : 5;
+                CareerReadinessText = $"{CareerReadinessScore}/100";
+                ReadinessBadgeText = GetReadinessBadge(CareerReadinessScore);
+
                 SkillGapText = "No skill data yet";
                 RecommendationText = "Scan your CV or add skills";
                 ResourcesText = "Learning resources will appear here";
@@ -211,7 +224,7 @@ namespace assessment2526.ViewModels
             {
                 RoadmapText = "Missing skills → portfolio → job search";
             }
-            else if (hasCvAnalysis && CVAnalysisService.LastAnalysis.StudyLevel == "Final Year")
+            else if (hasCvAnalysis && CVAnalysisService.LastAnalysis!.StudyLevel == "Final Year")
             {
                 RoadmapText = "Projects → applications → interviews";
             }
@@ -234,7 +247,69 @@ namespace assessment2526.ViewModels
                 EstimatedTimeText = "Set hours per week";
             }
 
+            CareerReadinessScore = CalculateCareerReadinessScore(
+                skills,
+                hasCvAnalysis,
+                hasJobSearch,
+                BestJobMissingSkillsText);
+
+            CareerReadinessText = $"{CareerReadinessScore}/100";
+            ReadinessBadgeText = GetReadinessBadge(CareerReadinessScore);
+
             BuildNextStepGuidance(hasCvAnalysis, hasJobSearch, skills);
+        }
+
+        private int CalculateCareerReadinessScore(
+            List<SkillProgress> skills,
+            bool hasCvAnalysis,
+            bool hasJobSearch,
+            string bestJobMissingSkillsText)
+        {
+            int score = 0;
+
+            if (skills.Any())
+            {
+                double completedRatio = (double)skills.Count(s => s.Status == SkillStatus.Completed) / skills.Count;
+                score += (int)Math.Round(completedRatio * 40);
+            }
+
+            if (skills.Any())
+            {
+                double averageConfidence = skills.Average(s => Math.Clamp(s.ConfidenceLevel, 1, 5));
+                score += (int)Math.Round((averageConfidence / 5.0) * 25);
+            }
+
+            if (hasCvAnalysis)
+                score += 15;
+
+            if (hasJobSearch)
+                score += 10;
+
+            if (!string.IsNullOrWhiteSpace(bestJobMissingSkillsText) &&
+                bestJobMissingSkillsText != "Job skill gaps appear here" &&
+                bestJobMissingSkillsText != "No major missing skills")
+            {
+                score -= 10;
+            }
+            else if (hasJobSearch)
+            {
+                score += 10;
+            }
+
+            return Math.Clamp(score, 0, 100);
+        }
+
+        private string GetReadinessBadge(int score)
+        {
+            if (score >= 85)
+                return "Job Ready";
+            if (score >= 70)
+                return "Strong Progress";
+            if (score >= 50)
+                return "Developing Well";
+            if (score >= 30)
+                return "Building Foundations";
+            return "Getting Started";
         }
 
         private void BuildNextStepGuidance(bool hasCvAnalysis, bool hasJobSearch, List<SkillProgress> skills)

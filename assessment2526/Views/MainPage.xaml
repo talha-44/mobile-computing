@@ -40,6 +40,37 @@
 
             </Border>
 
+            <!-- READINESS SCORE -->
+            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
+
+                <VerticalStackLayout Spacing="8">
+
+                    <Label Text="🏆 Career Readiness Score"
+                           FontSize="{DynamicResource SectionFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+
+                    <Label Text="{Binding CareerReadinessText}"
+                           FontSize="30"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#007AFF, Dark=#64B5F6}" />
+
+                    <Label Text="{Binding ReadinessBadgeText}"
+                           FontSize="{DynamicResource BodyFontSize}"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />
+
+                    <ProgressBar Progress="{Binding ReadinessProgress}"
+                                 HeightRequest="10" />
+
+                </VerticalStackLayout>
+
+            </Border>
+
             <!-- NEXT STEP -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
@@ -150,8 +181,6 @@
                         <Label Text="{Binding ReadinessText}"
                                FontSize="{DynamicResource BodyFontSize}"
                                TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
-                        <ProgressBar Progress="{Binding ReadinessProgress}"
-                                     HeightRequest="10" />
                     </VerticalStackLayout>
 
                 </Border>
@@ -165,7 +194,7 @@
                         Padding="14">
 
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Time"
+                        <Label Text="Time Left"
                                FontAttributes="Bold"
                                FontSize="{DynamicResource SectionFontSize}"
                                TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
@@ -188,7 +217,7 @@
                     </Border.GestureRecognizers>
 
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Focus"
+                        <Label Text="Top Focus"
                                FontAttributes="Bold"
                                FontSize="{DynamicResource SectionFontSize}"
                                TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
@@ -213,7 +242,7 @@
                     </Border.GestureRecognizers>
 
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Skill Gap"
+                        <Label Text="Main Gap"
                                FontAttributes="Bold"
                                FontSize="{DynamicResource SectionFontSize}"
                                TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
@@ -228,10 +257,10 @@
 
             </Grid>
 
-            <!-- INSIGHTS -->
+            <!-- SMART SHORTCUTS -->
             <VerticalStackLayout Spacing="12">
 
-                <Label Text="Insights"
+                <Label Text="Smart Shortcuts"
                        FontSize="{DynamicResource SectionFontSize}"
                        FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
@@ -289,32 +318,6 @@
                         <Label Text="Tap to explore jobs →"
                                FontSize="{DynamicResource BodyFontSize}"
                                TextColor="{AppThemeBinding Light=#6A1B9A, Dark=#BA68C8}" />
-                    </VerticalStackLayout>
-
-                </Border>
-
-                <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
-                        StrokeThickness="1"
-                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="14">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnRoadmapTapped" />
-                    </Border.GestureRecognizers>
-
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="Roadmap"
-                               FontAttributes="Bold"
-                               FontSize="{DynamicResource SectionFontSize}"
-                               TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
-                        <Label Text="{Binding RoadmapText}"
-                               FontSize="{DynamicResource BodyFontSize}"
-                               LineBreakMode="TailTruncation"
-                               MaxLines="2"
-                               TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
-                        <Label Text="Tap to review skills →"
-                               FontSize="{DynamicResource BodyFontSize}"
-                               TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
                     </VerticalStackLayout>
 
                 </Border>
