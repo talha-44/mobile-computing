@@ -31,17 +31,17 @@ public partial class MainPage : ContentPage
 
     private async void OnScanCVClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(CVScannerPage));
+        await Shell.Current.GoToAsync("///CVScannerPage");
     }
 
     private async void OnOpenSkillsClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(SkillsPage));
+        await Shell.Current.GoToAsync("///SkillsPage");
     }
 
     private async void OnNearbyJobsClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(NearbyJobsPage));
+        await Shell.Current.GoToAsync("///NearbyJobsPage");
     }
 
     private async void OnLearningHubClicked(object sender, EventArgs e)
@@ -51,7 +51,7 @@ public partial class MainPage : ContentPage
 
     private async void OnSettingsClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(SettingsPage));
+        await Shell.Current.GoToAsync("///SettingsPage");
     }
 
     private async void OnHelpClicked(object sender, EventArgs e)
@@ -71,21 +71,21 @@ public partial class MainPage : ContentPage
 
     private async void OnSkillGapTapped(object sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(SkillsPage));
+        await Shell.Current.GoToAsync("///SkillsPage");
     }
 
     private async void OnCvSummaryTapped(object sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(CVScannerPage));
+        await Shell.Current.GoToAsync("///CVScannerPage");
     }
 
     private async void OnJobMatchTapped(object sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(NearbyJobsPage));
+        await Shell.Current.GoToAsync("///NearbyJobsPage");
     }
 
     private async void OnRoadmapTapped(object sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync(nameof(SkillsPage));
+        await Shell.Current.GoToAsync("///SkillsPage");
     }
 }

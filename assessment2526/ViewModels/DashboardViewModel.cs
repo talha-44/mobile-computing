@@ -153,7 +153,7 @@ namespace assessment2526.ViewModels
                 ReadinessProgress = 0;
                 ReadinessText = "No tracked skills yet";
 
-                CareerReadinessScore = hasCvAnalysis ? 20 : 5;
+                CareerReadinessScore = hasCvAnalysis ? 20 : 0;
                 CareerReadinessText = $"{CareerReadinessScore}/100";
                 ReadinessBadgeText = GetReadinessBadge(CareerReadinessScore);
 

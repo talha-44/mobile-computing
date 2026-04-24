@@ -17,6 +17,7 @@ namespace assessment2526.ViewModels
             _profileStorageService = new ProfileStorageService();
 
             StudyYears = new List<string> { "1st year", "2nd year", "Final year", "Graduate" };
+
             TargetRoles = new List<string>
             {
                 "Software Engineer",
@@ -103,6 +104,8 @@ namespace assessment2526.ViewModels
                 ErrorMessage = error;
                 return;
             }
+
+            CVAnalysisService.ClearLastAnalysis();
 
             _profileStorageService.SaveProfile(profile);
             UserSessionService.SaveCurrentUser(Email);

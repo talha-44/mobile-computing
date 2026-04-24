@@ -4,7 +4,12 @@ namespace assessment2526.Services
 {
     public static class CVAnalysisService
     {
-        public static CVAnalysisResult LastAnalysis { get; private set; } = new CVAnalysisResult();
+        public static CVAnalysisResult? LastAnalysis { get; private set; }
+
+        public static void ClearLastAnalysis()
+        {
+            LastAnalysis = null;
+        }
 
         public static CVAnalysisResult AnalyseText(string text, string? targetRole = null)
         {
@@ -34,9 +39,7 @@ namespace assessment2526.Services
 
         private static void DetectStudyLevel(string text, CVAnalysisResult result)
         {
-            if (text.Contains("final year"))
-                result.StudyLevel = "Final Year";
-            else if (text.Contains("third year"))
+            if (text.Contains("final year") || text.Contains("third year"))
                 result.StudyLevel = "Final Year";
             else if (text.Contains("second year"))
                 result.StudyLevel = "Second Year";
@@ -81,14 +84,10 @@ namespace assessment2526.Services
         private static void DetectEducation(string text, CVAnalysisResult result)
         {
             if (text.Contains("bsc") || text.Contains("university") || text.Contains("degree"))
-            {
                 result.EducationSummary = "Higher education details detected";
-            }
 
             if (text.Contains("master") || text.Contains("msc"))
-            {
                 result.EducationSummary = "Postgraduate education detected";
-            }
         }
 
         private static void DetectWorkExperience(string text, CVAnalysisResult result)
@@ -100,9 +99,7 @@ namespace assessment2526.Services
             };
 
             if (experienceKeywords.Any(text.Contains))
-            {
                 result.WorkExperienceSummary = "Work experience detected";
-            }
         }
 
         private static void DetectSkills(string text, CVAnalysisResult result)
@@ -181,35 +178,23 @@ namespace assessment2526.Services
                     s.Equals(requiredSkill, StringComparison.OrdinalIgnoreCase));
 
                 if (!hasSkill)
-                {
                     result.MissingSkills.Add(requiredSkill);
-                }
             }
         }
 
         private static void BuildRecommendations(CVAnalysisResult result, string? targetRole)
         {
             if (result.StudyLevel == "Final Year")
-            {
                 result.Recommendations.Add("Focus on job applications, technical interview preparation, and strong portfolio projects.");
-            }
             else if (result.StudyLevel == "Second Year")
-            {
                 result.Recommendations.Add("Focus on building projects and strengthening core technical skills.");
-            }
             else if (result.StudyLevel == "First Year")
-            {
                 result.Recommendations.Add("Focus on programming fundamentals and beginner projects.");
-            }
             else if (result.StudyLevel == "Graduate")
-            {
                 result.Recommendations.Add("Focus on targeted job applications, portfolio polish, and interview preparation.");
-            }
 
             if (result.Strengths.Any())
-            {
                 result.Recommendations.Add($"Your strongest current area appears to be: {result.Strengths.First()}.");
-            }
 
             if (!string.IsNullOrWhiteSpace(targetRole) && result.MissingSkills.Any())
             {

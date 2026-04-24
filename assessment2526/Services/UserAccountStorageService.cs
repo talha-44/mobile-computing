@@ -130,16 +130,33 @@ namespace assessment2526.Services
 
         public void EnsureUserHasSkills(UserProfile profile)
         {
-            if (profile.Skills != null && profile.Skills.Any())
-                return;
+            profile.Skills ??= new List<SkillProgress>();
 
-            var roleSkills = RoleSkillsService.GetRequiredSkills(profile.TargetRole);
+            var personalisedSkills = new List<string>();
 
-            profile.Skills = roleSkills.Select(skill => new SkillProgress
+            personalisedSkills.AddRange(RoleSkillsService.GetRequiredSkills(profile.TargetRole));
+
+            personalisedSkills.Add("Git");
+            personalisedSkills.Add("GitHub");
+            personalisedSkills.Add("Problem Solving");
+
+            if (CVAnalysisService.LastAnalysis != null)
+            {
+                personalisedSkills.AddRange(CVAnalysisService.LastAnalysis.Skills);
+            }
+
+            var finalSkills = personalisedSkills
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(10)
+                .ToList();
+
+            profile.Skills = finalSkills.Select(skill => new SkillProgress
             {
                 SkillName = skill,
                 Status = SkillStatus.NotStarted,
-                EstimatedHours = GetEstimatedHours(skill)
+                ConfidenceLevel = 1,
+                EstimatedHours = 10
             }).ToList();
         }
 

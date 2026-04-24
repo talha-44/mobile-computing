@@ -47,6 +47,8 @@ namespace assessment2526.ViewModels
                 return;
             }
 
+            CVAnalysisService.ClearLastAnalysis();
+
             _profileStorageService.SaveProfile(user.Profile);
             UserSessionService.SaveCurrentUser(user.Email);
 

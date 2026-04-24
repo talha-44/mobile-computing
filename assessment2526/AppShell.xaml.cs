@@ -17,6 +17,7 @@ public partial class AppShell : Shell
     private void OnLogoutClicked(object sender, EventArgs e)
     {
         UserSessionService.Logout();
+        CVAnalysisService.ClearLastAnalysis();
         new ProfileStorageService().ClearCurrentProfile();
 
         if (Application.Current?.Windows.FirstOrDefault() is Window window)

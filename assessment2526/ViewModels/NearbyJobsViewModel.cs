@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using assessment2526.Models;
 using assessment2526.Services;
 using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.Devices;
 using Microsoft.Maui.Devices.Sensors;
 
 namespace assessment2526.ViewModels
@@ -18,7 +19,7 @@ namespace assessment2526.ViewModels
 
         public ObservableCollection<JobListing> Jobs { get; } = new();
 
-        [ObservableProperty] private string statusText = "Tap 'Use My Location' or type a city, then search for live jobs.";
+        [ObservableProperty] private string statusText = "Use your location or type a city, then search for live jobs.";
         [ObservableProperty] private string currentCity = "";
         [ObservableProperty] private string targetRole = "";
         [ObservableProperty] private bool isBusy;
@@ -35,7 +36,8 @@ namespace assessment2526.ViewModels
         [RelayCommand]
         private async Task UseMyLocationAsync()
         {
-            if (IsBusy) return;
+            if (IsBusy)
+                return;
 
             try
             {
@@ -45,8 +47,7 @@ namespace assessment2526.ViewModels
                 var request = new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10));
                 var location = await Geolocation.Default.GetLocationAsync(request);
 
-                if (location == null)
-                    location = await Geolocation.Default.GetLastKnownLocationAsync();
+                location ??= await Geolocation.Default.GetLastKnownLocationAsync();
 
                 if (location == null)
                 {
@@ -79,16 +80,15 @@ namespace assessment2526.ViewModels
                 {
                     StatusText =
                         $"Coordinates detected: {_currentLatitude:F5}, {_currentLongitude:F5}\n" +
-                        "City could not be resolved. Enter a city manually if needed.";
+                        "City could not be resolved. Enter a city manually.";
                     return;
                 }
 
                 CurrentCity = city;
+
                 StatusText =
-                    $"Detected location:\n" +
-                    $"City: {CurrentCity}\n" +
-                    $"Latitude: {_currentLatitude:F5}\n" +
-                    $"Longitude: {_currentLongitude:F5}";
+                    $"Detected location: {CurrentCity}\n" +
+                    $"Latitude: {_currentLatitude:F5}, Longitude: {_currentLongitude:F5}";
             }
             catch (Exception ex)
             {
@@ -103,7 +103,8 @@ namespace assessment2526.ViewModels
         [RelayCommand]
         private async Task FindJobsAsync()
         {
-            if (IsBusy) return;
+            if (IsBusy)
+                return;
 
             try
             {
@@ -117,39 +118,65 @@ namespace assessment2526.ViewModels
 
                 if (string.IsNullOrWhiteSpace(CurrentCity))
                 {
-                    StatusText = "No city selected. Tap 'Use My Location' or type a city first.";
+                    StatusText = "No city selected. Use GPS or type a city first.";
                     return;
                 }
 
                 Jobs.Clear();
 
-                StatusText = $"Searching live jobs for '{TargetRole}' within 50 miles of {CurrentCity}...";
+                var searchTerms = BuildSearchTerms(TargetRole);
 
-                var jobs = await _jobSearchService.SearchJobsAsync(
-                    TargetRole,
-                    CurrentCity,
-                    _currentLatitude,
-                    _currentLongitude,
-                    20,
-                    50);
+                StatusText =
+                    $"Searching live jobs near {CurrentCity}...\n" +
+                    $"Using smart role matches for: {TargetRole}";
 
-                AddMatchScores(jobs);
+                var allJobs = new List<JobListing>();
 
-                foreach (var job in jobs.OrderByDescending(j => j.MatchScore).ThenBy(j => j.DistanceMiles))
+                foreach (var term in searchTerms)
                 {
-                    Jobs.Add(job);
+                    try
+                    {
+                        var jobs = await _jobSearchService.SearchJobsAsync(
+                            term,
+                            CurrentCity,
+                            _currentLatitude,
+                            _currentLongitude,
+                            10,
+                            50);
+
+                        allJobs.AddRange(jobs);
+                    }
+                    catch
+                    {
+                        // Continue with other role terms if one search fails
+                    }
                 }
+
+                var uniqueJobs = RemoveDuplicateJobs(allJobs);
+
+                AddMatchScores(uniqueJobs);
+
+                var orderedJobs = uniqueJobs
+                    .OrderByDescending(j => j.MatchScore)
+                    .ThenBy(j => j.DistanceMiles <= 0 ? double.MaxValue : j.DistanceMiles)
+                    .Take(20)
+                    .ToList();
+
+                foreach (var job in orderedJobs)
+                    Jobs.Add(job);
 
                 NearbyJobsMemoryService.SaveSearch(CurrentCity, Jobs.ToList());
 
                 if (Jobs.Count == 0)
                 {
-                    StatusText = $"No jobs found within 50 miles of {CurrentCity} for '{TargetRole}'.";
+                    StatusText =
+                        $"No jobs found within 50 miles of {CurrentCity}.\n" +
+                        $"Try a broader role such as Software Developer, Data Analyst, or Graduate Developer.";
                     return;
                 }
 
                 StatusText =
-                    $"Found {Jobs.Count} live jobs within 50 miles of {CurrentCity}.\n" +
+                    $"Found {Jobs.Count} relevant jobs within 50 miles of {CurrentCity}.\n" +
                     $"Best match: {Jobs.First().MatchScore}%.";
 
                 try
@@ -178,15 +205,182 @@ namespace assessment2526.ViewModels
             }
         }
 
+        private List<string> BuildSearchTerms(string role)
+        {
+            var terms = new List<string>();
+            string normalized = role.ToLower().Trim();
+
+            normalized = normalized
+                .Replace("graduate", "")
+                .Replace("junior", "")
+                .Replace("entry level", "")
+                .Trim();
+
+            if (normalized.Contains("ai engineer") || normalized.Contains("artificial intelligence"))
+            {
+                terms.AddRange(new[]
+                {
+                    "machine learning engineer",
+                    "ai engineer",
+                    "data scientist",
+                    "python developer",
+                    "graduate data scientist",
+                    "graduate software engineer"
+                });
+            }
+            else if (normalized.Contains("machine learning"))
+            {
+                terms.AddRange(new[]
+                {
+                    "machine learning engineer",
+                    "data scientist",
+                    "ai engineer",
+                    "python developer",
+                    "graduate data scientist"
+                });
+            }
+            else if (normalized.Contains("software engineer"))
+            {
+                terms.AddRange(new[]
+                {
+                    "software engineer",
+                    "software developer",
+                    "graduate software engineer",
+                    "junior developer",
+                    "application developer"
+                });
+            }
+            else if (normalized.Contains("backend"))
+            {
+                terms.AddRange(new[]
+                {
+                    "backend developer",
+                    ".net developer",
+                    "c# developer",
+                    "api developer",
+                    "software developer"
+                });
+            }
+            else if (normalized.Contains("frontend"))
+            {
+                terms.AddRange(new[]
+                {
+                    "frontend developer",
+                    "web developer",
+                    "react developer",
+                    "javascript developer",
+                    "graduate frontend developer"
+                });
+            }
+            else if (normalized.Contains("full stack"))
+            {
+                terms.AddRange(new[]
+                {
+                    "full stack developer",
+                    "software developer",
+                    "web developer",
+                    "react developer",
+                    ".net developer"
+                });
+            }
+            else if (normalized.Contains("data analyst"))
+            {
+                terms.AddRange(new[]
+                {
+                    "data analyst",
+                    "junior data analyst",
+                    "graduate data analyst",
+                    "business intelligence analyst",
+                    "sql analyst"
+                });
+            }
+            else if (normalized.Contains("cyber"))
+            {
+                terms.AddRange(new[]
+                {
+                    "cyber security analyst",
+                    "security analyst",
+                    "information security analyst",
+                    "soc analyst",
+                    "graduate cyber security"
+                });
+            }
+            else if (normalized.Contains("cloud"))
+            {
+                terms.AddRange(new[]
+                {
+                    "cloud engineer",
+                    "devops engineer",
+                    "azure engineer",
+                    "aws engineer",
+                    "infrastructure engineer"
+                });
+            }
+            else if (normalized.Contains("mobile"))
+            {
+                terms.AddRange(new[]
+                {
+                    "mobile developer",
+                    "android developer",
+                    "ios developer",
+                    "app developer",
+                    "software developer"
+                });
+            }
+            else if (normalized.Contains("devops"))
+            {
+                terms.AddRange(new[]
+                {
+                    "devops engineer",
+                    "cloud engineer",
+                    "platform engineer",
+                    "infrastructure engineer",
+                    "graduate devops"
+                });
+            }
+            else
+            {
+                terms.Add(role);
+                terms.Add("graduate developer");
+                terms.Add("junior developer");
+                terms.Add("software developer");
+            }
+
+            terms.Add(role);
+            terms.Add($"graduate {normalized}");
+            terms.Add($"junior {normalized}");
+
+            return terms
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(8)
+                .ToList();
+        }
+
+        private List<JobListing> RemoveDuplicateJobs(List<JobListing> jobs)
+        {
+            return jobs
+                .Where(j => !string.IsNullOrWhiteSpace(j.Title))
+                .GroupBy(j =>
+                    $"{j.Title.Trim().ToLower()}|{j.Company.Trim().ToLower()}|{j.Location.Trim().ToLower()}")
+                .Select(g => g.First())
+                .ToList();
+        }
+
         private void AddMatchScores(List<JobListing> jobs)
         {
             var cv = CVAnalysisService.LastAnalysis;
+
             var detectedSkills = cv?.Skills
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList() ?? new List<string>();
 
             var trackedRoleSkills = RoleSkillsService.GetRequiredSkills(TargetRole)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var roleAliases = BuildSearchTerms(TargetRole)
+                .Select(t => t.ToLower())
                 .ToList();
 
             foreach (var job in jobs)
@@ -197,23 +391,31 @@ namespace assessment2526.ViewModels
 
                 var text = $"{job.Title} {job.Description}".ToLower();
 
-                if (!string.IsNullOrWhiteSpace(TargetRole) && text.Contains(TargetRole.ToLower()))
+                if (roleAliases.Any(alias => text.Contains(alias)))
                 {
                     score += 25;
                     reasons.Add("role match");
                 }
+                else if (text.Contains("graduate") || text.Contains("junior") || text.Contains("developer") || text.Contains("engineer"))
+                {
+                    score += 12;
+                    reasons.Add("related role");
+                }
 
                 foreach (var skill in detectedSkills)
                 {
-                    if (text.Contains(skill.ToLower()))
+                    if (!string.IsNullOrWhiteSpace(skill) && text.Contains(skill.ToLower()))
                     {
-                        score += 10;
+                        score += 8;
                         reasons.Add(skill);
                     }
                 }
 
                 foreach (var roleSkill in trackedRoleSkills)
                 {
+                    if (string.IsNullOrWhiteSpace(roleSkill))
+                        continue;
+
                     if (text.Contains(roleSkill.ToLower()))
                     {
                         bool alreadyHasSkill =
@@ -228,6 +430,10 @@ namespace assessment2526.ViewModels
                         {
                             missingSkills.Add(roleSkill);
                         }
+                    }
+                    else if (!detectedSkills.Any(s => s.Equals(roleSkill, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        missingSkills.Add(roleSkill);
                     }
                 }
 
@@ -251,19 +457,22 @@ namespace assessment2526.ViewModels
                     score += 10;
                     reasons.Add("close");
                 }
+                else if (job.DistanceMiles <= 50 && job.DistanceMiles > 0)
+                {
+                    score += 5;
+                    reasons.Add("within 50 miles");
+                }
 
-                score = Math.Min(score, 100);
-                if (score == 0)
-                    score = 20;
+                score = Math.Clamp(score, 15, 100);
 
                 job.MatchScore = score;
 
                 job.MatchSummary = reasons.Any()
-                    ? string.Join(", ", reasons.Distinct(StringComparer.OrdinalIgnoreCase))
+                    ? string.Join(", ", reasons.Distinct(StringComparer.OrdinalIgnoreCase).Take(4))
                     : "basic role/location match";
 
                 job.MissingSkillsText = missingSkills.Any()
-                    ? string.Join(", ", missingSkills.Distinct(StringComparer.OrdinalIgnoreCase))
+                    ? string.Join(", ", missingSkills.Distinct(StringComparer.OrdinalIgnoreCase).Take(5))
                     : "No major missing skills detected";
             }
         }
@@ -272,7 +481,10 @@ namespace assessment2526.ViewModels
         private async Task OpenJobAsync(JobListing job)
         {
             if (job == null || string.IsNullOrWhiteSpace(job.ApplyUrl))
+            {
+                StatusText = "This job does not have a valid apply link.";
                 return;
+            }
 
             await Launcher.Default.OpenAsync(job.ApplyUrl);
         }
