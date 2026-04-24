@@ -337,6 +337,13 @@ public class CVScannerViewModel : INotifyPropertyChanged
 
         CVAnalysisResult result = CVAnalysisService.AnalyseText(text, targetRole);
 
+        if (profile != null)
+        {
+            profile.SavedCvAnalysis = result;
+            storage.SaveProfile(profile);
+        }
+
+        UpdateProfileSkillsFromCV(result, storage, profile);
         UpdateProfileSkillsFromCV(result, storage, profile);
 
         string skillsText = result.Skills.Any()

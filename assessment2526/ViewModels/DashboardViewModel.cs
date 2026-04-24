@@ -8,35 +8,35 @@ namespace assessment2526.ViewModels
     {
         private readonly ProfileStorageService _storage;
 
-        [ObservableProperty] private string welcomeText;
-        [ObservableProperty] private string targetText;
+        [ObservableProperty] private string welcomeText = "";
+        [ObservableProperty] private string targetText = "";
 
         [ObservableProperty] private double readinessProgress;
-        [ObservableProperty] private string readinessText;
+        [ObservableProperty] private string readinessText = "";
 
         [ObservableProperty] private int careerReadinessScore;
-        [ObservableProperty] private string careerReadinessText;
-        [ObservableProperty] private string readinessBadgeText;
+        [ObservableProperty] private string careerReadinessText = "";
+        [ObservableProperty] private string readinessBadgeText = "";
 
-        [ObservableProperty] private string skillGapText;
-        [ObservableProperty] private string recommendationText;
-        [ObservableProperty] private string resourcesText;
-        [ObservableProperty] private string roadmapText;
-        [ObservableProperty] private string estimatedTimeText;
+        [ObservableProperty] private string skillGapText = "";
+        [ObservableProperty] private string recommendationText = "";
+        [ObservableProperty] private string resourcesText = "";
+        [ObservableProperty] private string roadmapText = "";
+        [ObservableProperty] private string estimatedTimeText = "";
 
-        [ObservableProperty] private string cvSummaryText;
-        [ObservableProperty] private string cvSkillsText;
-        [ObservableProperty] private string cvRecommendationsText;
+        [ObservableProperty] private string cvSummaryText = "";
+        [ObservableProperty] private string cvSkillsText = "";
+        [ObservableProperty] private string cvRecommendationsText = "";
 
-        [ObservableProperty] private string nearbyJobsSummaryText;
-        [ObservableProperty] private string bestJobMatchText;
-        [ObservableProperty] private string bestJobMissingSkillsText;
+        [ObservableProperty] private string nearbyJobsSummaryText = "";
+        [ObservableProperty] private string bestJobMatchText = "";
+        [ObservableProperty] private string bestJobMissingSkillsText = "";
 
         [ObservableProperty] private bool showOnboardingButton;
 
-        [ObservableProperty] private string nextStepTitle;
-        [ObservableProperty] private string nextStepDescription;
-        [ObservableProperty] private string nextStepReason;
+        [ObservableProperty] private string nextStepTitle = "";
+        [ObservableProperty] private string nextStepDescription = "";
+        [ObservableProperty] private string nextStepReason = "";
 
         public DashboardViewModel(ProfileStorageService storage)
         {
@@ -50,103 +50,28 @@ namespace assessment2526.ViewModels
 
             if (profile == null || !profile.IsOnboardingComplete)
             {
-                ShowOnboardingButton = true;
-
-                WelcomeText = "Welcome!";
-                TargetText = "Complete your profile to personalise the app.";
-
-                ReadinessProgress = 0;
-                ReadinessText = "No progress yet";
-
-                CareerReadinessScore = 0;
-                CareerReadinessText = "0/100";
-                ReadinessBadgeText = "Getting Started";
-
-                SkillGapText = "Profile setup needed";
-                RecommendationText = "Create your profile";
-                ResourcesText = "Resources appear after setup";
-                RoadmapText = "Roadmap appears after setup";
-                EstimatedTimeText = "Set hours per week";
-
-                CvSummaryText = "No CV analysis yet";
-                CvSkillsText = "Scan a CV to detect skills";
-                CvRecommendationsText = "CV insights appear here";
-
-                NearbyJobsSummaryText = "No job search yet";
-                BestJobMatchText = "Search nearby jobs";
-                BestJobMissingSkillsText = "Missing job skills appear here";
-
-                NextStepTitle = "Complete Profile Setup";
-                NextStepDescription = "Create your profile to unlock personalised career guidance.";
-                NextStepReason = "Your target role and study details are needed first.";
+                SetEmptyState();
                 return;
             }
 
             ShowOnboardingButton = false;
 
+            var cvAnalysis = profile.SavedCvAnalysis;
+            var skills = profile.Skills ?? new List<SkillProgress>();
+
             WelcomeText = $"Hello, {profile.FullName}!";
             TargetText = $"{profile.TargetRole} • {profile.StudyYear}";
 
-            bool hasCvAnalysis = CVAnalysisService.LastAnalysis != null &&
-                                 (!string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.StudyLevel) ||
-                                  !string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.DegreeSubject) ||
-                                  CVAnalysisService.LastAnalysis.Skills.Any() ||
-                                  CVAnalysisService.LastAnalysis.Recommendations.Any());
+            bool hasCvAnalysis = cvAnalysis != null &&
+                                 (cvAnalysis.Skills.Any() ||
+                                  cvAnalysis.Recommendations.Any() ||
+                                  !string.IsNullOrWhiteSpace(cvAnalysis.StudyLevel) ||
+                                  !string.IsNullOrWhiteSpace(cvAnalysis.DegreeSubject));
 
-            if (hasCvAnalysis)
-            {
-                var cv = CVAnalysisService.LastAnalysis!;
-
-                CvSummaryText =
-                    $"{SafeValue(cv.StudyLevel)} • {SafeValue(cv.DegreeSubject)} • {SafeValue(cv.Location)}";
-
-                CvSkillsText = cv.Skills.Any()
-                    ? $"{cv.Skills.Count} skills detected: {string.Join(", ", cv.Skills.Take(4))}{(cv.Skills.Count > 4 ? "..." : "")}"
-                    : "No CV skills detected";
-
-                CvRecommendationsText = cv.Recommendations.Any()
-                    ? cv.Recommendations.First()
-                    : "No CV recommendations yet";
-            }
-            else
-            {
-                CvSummaryText = "No CV analysis yet";
-                CvSkillsText = "Scan your CV to detect strengths";
-                CvRecommendationsText = "CV insights appear here";
-            }
+            BuildCvSummary(cvAnalysis, hasCvAnalysis);
+            BuildJobSummary();
 
             bool hasJobSearch = !string.IsNullOrWhiteSpace(NearbyJobsMemoryService.LastCity);
-
-            if (hasJobSearch)
-            {
-                NearbyJobsSummaryText =
-                    $"{NearbyJobsMemoryService.LastResultCount} jobs in {NearbyJobsMemoryService.LastCity}";
-
-                if (NearbyJobsMemoryService.BestMatchJob != null)
-                {
-                    var best = NearbyJobsMemoryService.BestMatchJob;
-
-                    BestJobMatchText = $"{best.Title} • {best.MatchScore}% match";
-
-                    BestJobMissingSkillsText =
-                        best.MissingSkillsText != "No major missing skills detected"
-                            ? best.MissingSkillsText
-                            : "No major missing skills";
-                }
-                else
-                {
-                    BestJobMatchText = "No best job match yet";
-                    BestJobMissingSkillsText = "No missing skills identified";
-                }
-            }
-            else
-            {
-                NearbyJobsSummaryText = "Search jobs near you";
-                BestJobMatchText = "No job match yet";
-                BestJobMissingSkillsText = "Job skill gaps appear here";
-            }
-
-            var skills = profile.Skills ?? new List<SkillProgress>();
 
             if (!skills.Any())
             {
@@ -158,7 +83,7 @@ namespace assessment2526.ViewModels
                 ReadinessBadgeText = GetReadinessBadge(CareerReadinessScore);
 
                 SkillGapText = "No skill data yet";
-                RecommendationText = "Scan your CV or add skills";
+                RecommendationText = hasCvAnalysis ? "Confirm CV skills" : "Scan your CV";
                 ResourcesText = "Learning resources will appear here";
                 RoadmapText = "Build your roadmap by tracking skills";
                 EstimatedTimeText = "Set hours and skills to estimate time";
@@ -170,12 +95,15 @@ namespace assessment2526.ViewModels
             int total = skills.Count;
             int completed = skills.Count(s => s.Status == SkillStatus.Completed);
 
-            ReadinessProgress = (double)completed / total;
+            ReadinessProgress = total == 0 ? 0 : (double)completed / total;
             ReadinessText = $"{(int)(ReadinessProgress * 100)}% ready";
 
             var missing = skills
-                .Where(s => s.Status != SkillStatus.Completed)
+                .Where(s => s.Status != SkillStatus.Completed || s.ConfidenceLevel <= 2)
+                .OrderBy(s => s.ConfidenceLevel)
+                .ThenBy(s => s.SkillName)
                 .Select(s => s.SkillName)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
             SkillGapText = missing.Any()
@@ -198,8 +126,7 @@ namespace assessment2526.ViewModels
                 RecommendationText = $"Improve {lowConfidenceSkill.SkillName}";
                 ResourcesText = $"{lowConfidenceSkill.SkillName} confidence: {lowConfidenceSkill.ConfidenceLevel}/5";
             }
-            else if (!string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
-                     BestJobMissingSkillsText != "No major missing skills")
+            else if (HasUsefulJobMissingSkills())
             {
                 RecommendationText = "Improve job match";
                 ResourcesText = BestJobMissingSkillsText;
@@ -212,19 +139,18 @@ namespace assessment2526.ViewModels
             else
             {
                 RecommendationText = "Keep building projects";
-                ResourcesText = "Your tracked skills are in a strong position";
+                ResourcesText = "Your tracked skills are strong";
             }
 
             if (lowConfidenceSkill != null)
             {
                 RoadmapText = $"{lowConfidenceSkill.SkillName} → confidence → projects";
             }
-            else if (!string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
-                     BestJobMissingSkillsText != "No major missing skills")
+            else if (HasUsefulJobMissingSkills())
             {
                 RoadmapText = "Missing skills → portfolio → job search";
             }
-            else if (hasCvAnalysis && CVAnalysisService.LastAnalysis!.StudyLevel == "Final Year")
+            else if (hasCvAnalysis && cvAnalysis?.StudyLevel == "Final Year")
             {
                 RoadmapText = "Projects → applications → interviews";
             }
@@ -259,6 +185,96 @@ namespace assessment2526.ViewModels
             BuildNextStepGuidance(hasCvAnalysis, hasJobSearch, skills);
         }
 
+        private void SetEmptyState()
+        {
+            ShowOnboardingButton = true;
+
+            WelcomeText = "Welcome!";
+            TargetText = "Complete your profile to personalise the app.";
+
+            ReadinessProgress = 0;
+            ReadinessText = "No progress yet";
+
+            CareerReadinessScore = 0;
+            CareerReadinessText = "0/100";
+            ReadinessBadgeText = "Getting Started";
+
+            SkillGapText = "Profile setup needed";
+            RecommendationText = "Create your profile";
+            ResourcesText = "Resources appear after setup";
+            RoadmapText = "Roadmap appears after setup";
+            EstimatedTimeText = "Set hours per week";
+
+            CvSummaryText = "No CV analysis yet";
+            CvSkillsText = "Scan a CV to detect skills";
+            CvRecommendationsText = "CV insights appear here";
+
+            NearbyJobsSummaryText = "No job search yet";
+            BestJobMatchText = "Search nearby jobs";
+            BestJobMissingSkillsText = "Missing job skills appear here";
+
+            NextStepTitle = "Complete Profile Setup";
+            NextStepDescription = "Create your profile to unlock personalised career guidance.";
+            NextStepReason = "Your target role and study details are needed first.";
+        }
+
+        private void BuildCvSummary(assessment2526.Models.CVAnalysisResult? cv, bool hasCvAnalysis)
+        {
+            if (hasCvAnalysis && cv != null)
+            {
+                CvSummaryText =
+                    $"{SafeValue(cv.StudyLevel)} • {SafeValue(cv.DegreeSubject)} • {SafeValue(cv.Location)}";
+
+                CvSkillsText = cv.Skills.Any()
+                    ? $"{cv.Skills.Count} skills detected: {string.Join(", ", cv.Skills.Take(4))}{(cv.Skills.Count > 4 ? "..." : "")}"
+                    : "No CV skills detected";
+
+                CvRecommendationsText = cv.Recommendations.Any()
+                    ? cv.Recommendations.First()
+                    : "No CV recommendations yet";
+            }
+            else
+            {
+                CvSummaryText = "No CV analysis yet";
+                CvSkillsText = "Scan your CV to detect strengths";
+                CvRecommendationsText = "CV insights appear here";
+            }
+        }
+
+        private void BuildJobSummary()
+        {
+            bool hasJobSearch = !string.IsNullOrWhiteSpace(NearbyJobsMemoryService.LastCity);
+
+            if (hasJobSearch)
+            {
+                NearbyJobsSummaryText =
+                    $"{NearbyJobsMemoryService.LastResultCount} jobs in {NearbyJobsMemoryService.LastCity}";
+
+                if (NearbyJobsMemoryService.BestMatchJob != null)
+                {
+                    var best = NearbyJobsMemoryService.BestMatchJob;
+
+                    BestJobMatchText = $"{best.Title} • {best.MatchScore}% match";
+
+                    BestJobMissingSkillsText =
+                        best.MissingSkillsText != "No major missing skills detected"
+                            ? best.MissingSkillsText
+                            : "No major missing skills";
+                }
+                else
+                {
+                    BestJobMatchText = "No best job match yet";
+                    BestJobMissingSkillsText = "No missing skills identified";
+                }
+            }
+            else
+            {
+                NearbyJobsSummaryText = "Search jobs near you";
+                BestJobMatchText = "No job match yet";
+                BestJobMissingSkillsText = "Job skill gaps appear here";
+            }
+        }
+
         private int CalculateCareerReadinessScore(
             List<SkillProgress> skills,
             bool hasCvAnalysis,
@@ -271,10 +287,7 @@ namespace assessment2526.ViewModels
             {
                 double completedRatio = (double)skills.Count(s => s.Status == SkillStatus.Completed) / skills.Count;
                 score += (int)Math.Round(completedRatio * 40);
-            }
 
-            if (skills.Any())
-            {
                 double averageConfidence = skills.Average(s => Math.Clamp(s.ConfidenceLevel, 1, 5));
                 score += (int)Math.Round((averageConfidence / 5.0) * 25);
             }
@@ -285,16 +298,10 @@ namespace assessment2526.ViewModels
             if (hasJobSearch)
                 score += 10;
 
-            if (!string.IsNullOrWhiteSpace(bestJobMissingSkillsText) &&
-                bestJobMissingSkillsText != "Job skill gaps appear here" &&
-                bestJobMissingSkillsText != "No major missing skills")
-            {
+            if (HasUsefulJobMissingSkills(bestJobMissingSkillsText))
                 score -= 10;
-            }
             else if (hasJobSearch)
-            {
                 score += 10;
-            }
 
             return Math.Clamp(score, 0, 100);
         }
@@ -309,6 +316,7 @@ namespace assessment2526.ViewModels
                 return "Developing Well";
             if (score >= 30)
                 return "Building Foundations";
+
             return "Getting Started";
         }
 
@@ -318,9 +326,7 @@ namespace assessment2526.ViewModels
             bool allSkillsCompleted = hasTrackedSkills && skills.All(s => s.Status == SkillStatus.Completed);
             bool anyInProgress = hasTrackedSkills && skills.Any(s => s.Status == SkillStatus.InProgress);
             bool anyLowConfidence = hasTrackedSkills && skills.Any(s => s.ConfidenceLevel <= 2);
-            bool hasJobMissingSkills = !string.IsNullOrWhiteSpace(BestJobMissingSkillsText) &&
-                                       BestJobMissingSkillsText != "Job skill gaps appear here" &&
-                                       BestJobMissingSkillsText != "No major missing skills";
+            bool hasJobMissingSkills = HasUsefulJobMissingSkills();
 
             if (!hasCvAnalysis)
             {
@@ -386,6 +392,21 @@ namespace assessment2526.ViewModels
             NextStepTitle = "Update Skill Ratings";
             NextStepDescription = "Review your progress and confidence for each skill.";
             NextStepReason = "Accurate data gives better recommendations.";
+        }
+
+        private bool HasUsefulJobMissingSkills()
+        {
+            return HasUsefulJobMissingSkills(BestJobMissingSkillsText);
+        }
+
+        private bool HasUsefulJobMissingSkills(string value)
+        {
+            return !string.IsNullOrWhiteSpace(value) &&
+                   value != "Job skill gaps appear here" &&
+                   value != "No major missing skills" &&
+                   value != "No major missing skills detected" &&
+                   value != "Missing job skills appear here" &&
+                   value != "No missing skills identified";
         }
 
         private static string SafeValue(string value)

@@ -23,4 +23,6 @@ public class UserProfile
     public bool IsOnboardingComplete { get; set; } = false;
 
     public List<SkillProgress> Skills { get; set; } = new();
+
+    public CVAnalysisResult? SavedCvAnalysis { get; set; }
 }

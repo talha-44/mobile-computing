@@ -51,11 +51,14 @@ namespace assessment2526.ViewModels
 
                 if (location == null)
                 {
-                    if (CVAnalysisService.LastAnalysis != null &&
-                        !string.IsNullOrWhiteSpace(CVAnalysisService.LastAnalysis.Location) &&
-                        CVAnalysisService.LastAnalysis.Location != "Unknown")
+                    var profile = _profileStorageService.LoadProfile();
+                    var savedCv = profile?.SavedCvAnalysis;
+
+                    if (savedCv != null &&
+                        !string.IsNullOrWhiteSpace(savedCv.Location) &&
+                        savedCv.Location != "Unknown")
                     {
-                        CurrentCity = CVAnalysisService.LastAnalysis.Location;
+                        CurrentCity = savedCv.Location;
                         StatusText = $"GPS unavailable. Using CV location: {CurrentCity}";
                         return;
                     }
@@ -128,7 +131,7 @@ namespace assessment2526.ViewModels
 
                 StatusText =
                     $"Searching live jobs near {CurrentCity}...\n" +
-                    $"Using smart role matches for: {TargetRole}";
+                    $"Using broader matches for: {TargetRole}";
 
                 var allJobs = new List<JobListing>();
 
@@ -148,7 +151,32 @@ namespace assessment2526.ViewModels
                     }
                     catch
                     {
-                        // Continue with other role terms if one search fails
+                        // Keep searching other terms even if one fails.
+                    }
+                }
+
+                if (!allJobs.Any())
+                {
+                    var fallbackTerms = BuildFallbackSearchTerms(TargetRole);
+
+                    foreach (var term in fallbackTerms)
+                    {
+                        try
+                        {
+                            var jobs = await _jobSearchService.SearchJobsAsync(
+                                term,
+                                CurrentCity,
+                                _currentLatitude,
+                                _currentLongitude,
+                                10,
+                                50);
+
+                            allJobs.AddRange(jobs);
+                        }
+                        catch
+                        {
+                            // Continue fallback search.
+                        }
                     }
                 }
 
@@ -171,7 +199,7 @@ namespace assessment2526.ViewModels
                 {
                     StatusText =
                         $"No jobs found within 50 miles of {CurrentCity}.\n" +
-                        $"Try a broader role such as Software Developer, Data Analyst, or Graduate Developer.";
+                        "Try a broader role such as Software Developer, Data Scientist, Python Developer, or Graduate Developer.";
                     return;
                 }
 
@@ -208,44 +236,50 @@ namespace assessment2526.ViewModels
         private List<string> BuildSearchTerms(string role)
         {
             var terms = new List<string>();
+            string original = role.Trim();
             string normalized = role.ToLower().Trim();
 
             normalized = normalized
                 .Replace("graduate", "")
                 .Replace("junior", "")
                 .Replace("entry level", "")
+                .Replace("entry-level", "")
                 .Trim();
 
-            if (normalized.Contains("ai engineer") || normalized.Contains("artificial intelligence"))
+            if (normalized.Contains("ai") || normalized.Contains("artificial intelligence"))
             {
                 terms.AddRange(new[]
                 {
-                    "machine learning engineer",
-                    "ai engineer",
+                    "machine learning",
                     "data scientist",
                     "python developer",
-                    "graduate data scientist",
-                    "graduate software engineer"
+                    "software engineer",
+                    "software developer",
+                    "graduate developer",
+                    "junior developer",
+                    "data analyst"
                 });
             }
             else if (normalized.Contains("machine learning"))
             {
                 terms.AddRange(new[]
                 {
-                    "machine learning engineer",
+                    "machine learning",
                     "data scientist",
-                    "ai engineer",
                     "python developer",
-                    "graduate data scientist"
+                    "software engineer",
+                    "graduate developer",
+                    "junior developer"
                 });
             }
-            else if (normalized.Contains("software engineer"))
+            else if (normalized.Contains("software engineer") || normalized.Contains("software developer"))
             {
                 terms.AddRange(new[]
                 {
                     "software engineer",
                     "software developer",
                     "graduate software engineer",
+                    "graduate developer",
                     "junior developer",
                     "application developer"
                 });
@@ -255,10 +289,11 @@ namespace assessment2526.ViewModels
                 terms.AddRange(new[]
                 {
                     "backend developer",
+                    "software developer",
                     ".net developer",
                     "c# developer",
                     "api developer",
-                    "software developer"
+                    "graduate developer"
                 });
             }
             else if (normalized.Contains("frontend"))
@@ -267,9 +302,9 @@ namespace assessment2526.ViewModels
                 {
                     "frontend developer",
                     "web developer",
-                    "react developer",
                     "javascript developer",
-                    "graduate frontend developer"
+                    "react developer",
+                    "graduate developer"
                 });
             }
             else if (normalized.Contains("full stack"))
@@ -280,7 +315,8 @@ namespace assessment2526.ViewModels
                     "software developer",
                     "web developer",
                     "react developer",
-                    ".net developer"
+                    ".net developer",
+                    "graduate developer"
                 });
             }
             else if (normalized.Contains("data analyst"))
@@ -290,7 +326,7 @@ namespace assessment2526.ViewModels
                     "data analyst",
                     "junior data analyst",
                     "graduate data analyst",
-                    "business intelligence analyst",
+                    "business intelligence",
                     "sql analyst"
                 });
             }
@@ -298,10 +334,10 @@ namespace assessment2526.ViewModels
             {
                 terms.AddRange(new[]
                 {
-                    "cyber security analyst",
+                    "cyber security",
                     "security analyst",
-                    "information security analyst",
                     "soc analyst",
+                    "information security",
                     "graduate cyber security"
                 });
             }
@@ -340,21 +376,40 @@ namespace assessment2526.ViewModels
             }
             else
             {
-                terms.Add(role);
+                terms.Add(original);
+                terms.Add("software developer");
                 terms.Add("graduate developer");
                 terms.Add("junior developer");
-                terms.Add("software developer");
             }
 
-            terms.Add(role);
-            terms.Add($"graduate {normalized}");
-            terms.Add($"junior {normalized}");
+            terms.Add(original);
+
+            if (!string.IsNullOrWhiteSpace(normalized))
+            {
+                terms.Add($"graduate {normalized}");
+                terms.Add($"junior {normalized}");
+            }
 
             return terms
                 .Where(t => !string.IsNullOrWhiteSpace(t))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Take(8)
+                .Take(10)
                 .ToList();
+        }
+
+        private List<string> BuildFallbackSearchTerms(string role)
+        {
+            return new List<string>
+            {
+                "software developer",
+                "software engineer",
+                "graduate developer",
+                "junior developer",
+                "data analyst",
+                "python developer"
+            }
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
         }
 
         private List<JobListing> RemoveDuplicateJobs(List<JobListing> jobs)
@@ -362,20 +417,39 @@ namespace assessment2526.ViewModels
             return jobs
                 .Where(j => !string.IsNullOrWhiteSpace(j.Title))
                 .GroupBy(j =>
-                    $"{j.Title.Trim().ToLower()}|{j.Company.Trim().ToLower()}|{j.Location.Trim().ToLower()}")
+                    $"{Safe(j.Title)}|{Safe(j.Company)}|{Safe(j.Location)}")
                 .Select(g => g.First())
                 .ToList();
+
+            static string Safe(string value)
+            {
+                return string.IsNullOrWhiteSpace(value)
+                    ? ""
+                    : value.Trim().ToLower();
+            }
         }
 
         private void AddMatchScores(List<JobListing> jobs)
         {
-            var cv = CVAnalysisService.LastAnalysis;
+            var profile = _profileStorageService.LoadProfile();
+            var cv = profile?.SavedCvAnalysis;
 
             var detectedSkills = cv?.Skills
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList() ?? new List<string>();
 
+            var profileSkills = profile?.Skills?
+                .Select(s => s.SkillName)
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList() ?? new List<string>();
+
             var trackedRoleSkills = RoleSkillsService.GetRequiredSkills(TargetRole)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var allKnownSkills = detectedSkills
+                .Concat(profileSkills)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
@@ -385,7 +459,7 @@ namespace assessment2526.ViewModels
 
             foreach (var job in jobs)
             {
-                int score = 0;
+                int score = 15;
                 var reasons = new List<string>();
                 var missingSkills = new List<string>();
 
@@ -396,13 +470,13 @@ namespace assessment2526.ViewModels
                     score += 25;
                     reasons.Add("role match");
                 }
-                else if (text.Contains("graduate") || text.Contains("junior") || text.Contains("developer") || text.Contains("engineer"))
+                else if (text.Contains("graduate") || text.Contains("junior") || text.Contains("developer") || text.Contains("engineer") || text.Contains("analyst"))
                 {
                     score += 12;
                     reasons.Add("related role");
                 }
 
-                foreach (var skill in detectedSkills)
+                foreach (var skill in allKnownSkills)
                 {
                     if (!string.IsNullOrWhiteSpace(skill) && text.Contains(skill.ToLower()))
                     {
@@ -419,7 +493,7 @@ namespace assessment2526.ViewModels
                     if (text.Contains(roleSkill.ToLower()))
                     {
                         bool alreadyHasSkill =
-                            detectedSkills.Any(s => s.Equals(roleSkill, StringComparison.OrdinalIgnoreCase));
+                            allKnownSkills.Any(s => s.Equals(roleSkill, StringComparison.OrdinalIgnoreCase));
 
                         if (alreadyHasSkill)
                         {
@@ -431,7 +505,7 @@ namespace assessment2526.ViewModels
                             missingSkills.Add(roleSkill);
                         }
                     }
-                    else if (!detectedSkills.Any(s => s.Equals(roleSkill, StringComparison.OrdinalIgnoreCase)))
+                    else if (!allKnownSkills.Any(s => s.Equals(roleSkill, StringComparison.OrdinalIgnoreCase)))
                     {
                         missingSkills.Add(roleSkill);
                     }
@@ -443,7 +517,7 @@ namespace assessment2526.ViewModels
                         (text.Contains("junior") || text.Contains("graduate") || text.Contains("entry")))
                     {
                         score += 15;
-                        reasons.Add("experience level match");
+                        reasons.Add("early-career match");
                     }
                 }
 
@@ -463,9 +537,7 @@ namespace assessment2526.ViewModels
                     reasons.Add("within 50 miles");
                 }
 
-                score = Math.Clamp(score, 15, 100);
-
-                job.MatchScore = score;
+                job.MatchScore = Math.Clamp(score, 15, 100);
 
                 job.MatchSummary = reasons.Any()
                     ? string.Join(", ", reasons.Distinct(StringComparer.OrdinalIgnoreCase).Take(4))
