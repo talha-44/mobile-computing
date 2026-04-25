@@ -340,11 +340,14 @@ public class CVScannerViewModel : INotifyPropertyChanged
         if (profile != null)
         {
             profile.SavedCvAnalysis = result;
-            storage.SaveProfile(profile);
         }
 
         UpdateProfileSkillsFromCV(result, storage, profile);
-        UpdateProfileSkillsFromCV(result, storage, profile);
+
+        if (profile != null)
+        {
+            storage.SaveProfile(profile);
+        }
 
         string skillsText = result.Skills.Any()
             ? string.Join(", ", result.Skills)
@@ -372,7 +375,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
             $"Strengths: {strengthsText}\n" +
             $"Missing Skills: {missingSkillsText}\n\n" +
             $"Recommendations:\n• {recommendationsText}\n\n" +
-            "🔊 Speaking result aloud...";
+            "\"Next step: go to Skills and rate your confidence.\";";
 
         StatusMessage = "CV analysis completed successfully.";
         TriggerFeedback();
@@ -420,10 +423,6 @@ public class CVScannerViewModel : INotifyPropertyChanged
             }
         }
 
-        if (changed)
-        {
-            storage.SaveProfile(profile);
-        }
     }
 
     private async void TriggerFeedback()

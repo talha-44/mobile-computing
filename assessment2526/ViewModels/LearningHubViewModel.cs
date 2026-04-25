@@ -42,7 +42,7 @@ namespace assessment2526.ViewModels
 
             var orderedSkills = profile.Skills
                 .Where(s => !string.IsNullOrWhiteSpace(s.SkillName))
-                .Where(s => s.Status != SkillStatus.Completed || s.ConfidenceLevel <= 2)
+                .Where(s => s.Status != SkillStatus.Completed || s.ConfidenceLevel <= 4)
                 .OrderBy(s => GetPriorityScore(s))
                 .ThenBy(s => s.SkillName)
                 .Select(s => s.SkillName)
@@ -87,10 +87,13 @@ namespace assessment2526.ViewModels
             if (skill.Status == SkillStatus.NotStarted)
                 return 2;
 
-            if (skill.Status == SkillStatus.InProgress)
+            if (skill.ConfidenceLevel == 3)
                 return 3;
 
-            return 4;
+            if (skill.Status == SkillStatus.InProgress)
+                return 4;
+
+            return 5;
         }
 
         partial void OnSelectedSkillChanged(string value)
@@ -118,8 +121,15 @@ namespace assessment2526.ViewModels
                 return;
             }
 
+            var levelText = skill.ConfidenceLevel switch
+            {
+                <= 2 => "Beginner support recommended",
+                3 => "Intermediate practice recommended",
+                >= 4 => "Advanced polish recommended"
+            };
+
             SelectedSkillSummary =
-                $"{skill.SkillName} • {skill.Status} • Confidence {skill.ConfidenceLevel}/5";
+                $"{skill.SkillName} • {skill.Status} • Confidence {skill.ConfidenceLevel}/5 • {levelText}";
         }
 
         [RelayCommand]
@@ -138,14 +148,28 @@ namespace assessment2526.ViewModels
                 return;
             }
 
-            var resources = LearningResourceService.GetResourcesForSkill(SelectedSkill);
+            int confidence = GetSelectedSkillConfidence();
+
+            var resources = LearningResourceService.GetResourcesForSkillAndConfidence(
+                SelectedSkill,
+                confidence);
 
             foreach (var resource in resources)
                 Resources.Add(resource);
 
             StatusText = resources.Any()
-                ? $"Showing {resources.Count} resources for {SelectedSkill}."
+                ? $"Showing {resources.Count} resources for {SelectedSkill} based on confidence {confidence}/5."
                 : $"No resources found for {SelectedSkill} yet.";
+        }
+
+        private int GetSelectedSkillConfidence()
+        {
+            var profile = _storageService.LoadProfile();
+
+            var skill = profile?.Skills?.FirstOrDefault(s =>
+                s.SkillName.Equals(SelectedSkill, StringComparison.OrdinalIgnoreCase));
+
+            return skill?.ConfidenceLevel ?? 1;
         }
 
         [RelayCommand]

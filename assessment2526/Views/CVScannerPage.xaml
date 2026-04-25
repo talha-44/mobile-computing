@@ -15,7 +15,7 @@
                    HorizontalOptions="Center"
                    TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-            <Label Text="Choose a method below to analyse your CV and extract useful career information."
+            <Label Text="Analyse your CV, detect your current skills, then review your confidence on the Skills page."
                    FontSize="{DynamicResource BodyFontSize}"
                    TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
@@ -41,6 +41,13 @@
                                TextColor="{AppThemeBinding Light=#1565C0, Dark=#64B5F6}" />
                     </HorizontalStackLayout>
 
+                    <Button Text="Next: Review My Skills 🛠"
+                            Clicked="OnReviewSkillsClicked"
+                            BackgroundColor="#34C759"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="50" />
+
                 </VerticalStackLayout>
             </Border>
 
@@ -56,19 +63,21 @@
                            FontSize="{DynamicResource SectionFontSize}"
                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
 
-                    <Label Text="Use the camera pathway to capture a CV image, run OCR, and analyse the detected text."
+                    <Label Text="Capture a CV photo, run OCR, and analyse the detected text."
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
                     <Button Text="Take Photo"
                             Command="{Binding TakePhotoCommand}"
                             BackgroundColor="#FF9500"
-                            TextColor="White" />
+                            TextColor="White"
+                            CornerRadius="12" />
 
-                    <Button Text="Analyse Photo (OCR Scan)"
+                    <Button Text="Analyse Photo OCR"
                             Command="{Binding AnalysePhotoCommand}"
                             BackgroundColor="#FF6F00"
-                            TextColor="White" />
+                            TextColor="White"
+                            CornerRadius="12" />
 
                 </VerticalStackLayout>
             </Border>
@@ -89,15 +98,17 @@
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
 
-                    <Button Text="Upload CV (.txt) for Analysis"
+                    <Button Text="Upload CV (.txt)"
                             Command="{Binding PickFileCommand}"
                             BackgroundColor="#34C759"
-                            TextColor="White" />
+                            TextColor="White"
+                            CornerRadius="12" />
 
                     <Button Text="Analyse Uploaded CV"
                             Command="{Binding AnalyseFileCommand}"
                             BackgroundColor="#2E7D32"
-                            TextColor="White" />
+                            TextColor="White"
+                            CornerRadius="12" />
 
                 </VerticalStackLayout>
             </Border>
@@ -128,7 +139,8 @@
                     <Button Text="Analyse Text"
                             Command="{Binding AnalyseTextCommand}"
                             BackgroundColor="#007AFF"
-                            TextColor="White" />
+                            TextColor="White"
+                            CornerRadius="12" />
 
                 </VerticalStackLayout>
             </Border>

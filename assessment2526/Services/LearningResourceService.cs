@@ -661,5 +661,48 @@ namespace assessment2526.Services
                 ? resources
                 : new List<LearningResourceItem>();
         }
+
+        public static List<LearningResourceItem> GetResourcesForSkillAndConfidence(string skillName, int confidenceLevel)
+        {
+            var allResources = GetResourcesForSkill(skillName);
+
+            if (!allResources.Any())
+                return allResources;
+
+            List<LearningResourceItem> filtered;
+
+            if (confidenceLevel <= 2)
+            {
+                filtered = allResources
+                    .Where(r =>
+                        r.Level.Contains("Beginner", StringComparison.OrdinalIgnoreCase) ||
+                        r.Level.Contains("Foundation", StringComparison.OrdinalIgnoreCase))
+                    .Take(3)
+                    .ToList();
+            }
+            else if (confidenceLevel == 3)
+            {
+                filtered = allResources
+                    .Where(r =>
+                        r.Level.Contains("Intermediate", StringComparison.OrdinalIgnoreCase) ||
+                        r.Level.Contains("Project", StringComparison.OrdinalIgnoreCase))
+                    .Take(3)
+                    .ToList();
+            }
+            else
+            {
+                filtered = allResources
+                    .Where(r =>
+                        r.Level.Contains("Advanced", StringComparison.OrdinalIgnoreCase) ||
+                        r.Level.Contains("Project", StringComparison.OrdinalIgnoreCase) ||
+                        r.Level.Contains("Interview", StringComparison.OrdinalIgnoreCase))
+                    .Take(3)
+                    .ToList();
+            }
+
+            return filtered.Any()
+                ? filtered
+                : allResources.Take(3).ToList();
+        }
     }
 }

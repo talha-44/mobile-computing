@@ -61,6 +61,32 @@ public partial class MainPage : ContentPage
 
     private async void OnNextStepTapped(object sender, TappedEventArgs e)
     {
+        if (_viewModel.NextStepTitle.Contains("Scan", StringComparison.OrdinalIgnoreCase))
+        {
+            await Shell.Current.GoToAsync("///CVScannerPage");
+            return;
+        }
+
+        if (_viewModel.NextStepTitle.Contains("Track", StringComparison.OrdinalIgnoreCase) ||
+            _viewModel.NextStepTitle.Contains("Rating", StringComparison.OrdinalIgnoreCase))
+        {
+            await Shell.Current.GoToAsync("///SkillsPage");
+            return;
+        }
+
+        if (_viewModel.NextStepTitle.Contains("Strengthen", StringComparison.OrdinalIgnoreCase) ||
+            _viewModel.NextStepTitle.Contains("Learn", StringComparison.OrdinalIgnoreCase))
+        {
+            await Shell.Current.GoToAsync(nameof(LearningHubPage));
+            return;
+        }
+
+        if (_viewModel.NextStepTitle.Contains("Job", StringComparison.OrdinalIgnoreCase))
+        {
+            await Shell.Current.GoToAsync("///NearbyJobsPage");
+            return;
+        }
+
         await Shell.Current.GoToAsync(nameof(LearningHubPage));
     }
 
