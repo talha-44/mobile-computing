@@ -126,6 +126,15 @@ These features enhance interactivity and provide a real mobile experience.
 
 ---
 
+## ▶️ How to Run
+
+1. Open solution in Visual Studio 2022+
+2. Restore NuGet packages
+3. Set Android or Windows as startup target
+4. Run the application
+
+---
+
 ## ⚠️ Validation and Error Handling
 
 The app includes:
