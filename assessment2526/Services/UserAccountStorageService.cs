@@ -156,7 +156,7 @@ namespace assessment2526.Services
                 SkillName = skill,
                 Status = SkillStatus.NotStarted,
                 ConfidenceLevel = 1,
-                EstimatedHours = 10
+                EstimatedHours = GetEstimatedHours(skill)
             }).ToList();
         }
 

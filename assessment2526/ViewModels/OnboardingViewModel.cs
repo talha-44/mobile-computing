@@ -2,19 +2,23 @@
 using CommunityToolkit.Mvvm.Input;
 using assessment2526.Models;
 using assessment2526.Services;
+using CareerCoach.Models;
 
 namespace assessment2526.ViewModels;
 
 public partial class OnboardingViewModel : ObservableObject
 {
     private readonly ProfileStorageService _storage;
+    private readonly UserAccountStorageService _accountStorage;
 
     public OnboardingViewModel(ProfileStorageService storage)
     {
         _storage = storage;
-        StudyYears = new List<string> { "1st year", "2nd year", "Final year", "Graduate" };
-        TargetRoles = new List<string>
+        _accountStorage = new UserAccountStorageService();
 
+        StudyYears = new List<string> { "1st year", "2nd year", "Final year", "Graduate" };
+
+        TargetRoles = new List<string>
         {
             "Software Engineer",
             "Backend Engineer",
@@ -27,7 +31,9 @@ public partial class OnboardingViewModel : ObservableObject
             "Cloud Engineer",
             "Mobile App Developer",
             "DevOps Engineer"
-         };
+        };
+
+        LoadExistingProfile();
     }
 
     public List<string> StudyYears { get; }
@@ -40,6 +46,19 @@ public partial class OnboardingViewModel : ObservableObject
 
     [ObservableProperty] private string errorMessage = string.Empty;
     [ObservableProperty] private bool hasError = false;
+
+    private void LoadExistingProfile()
+    {
+        var profile = _storage.LoadProfile();
+
+        if (profile == null)
+            return;
+
+        FullName = profile.FullName;
+        SelectedStudyYear = profile.StudyYear;
+        SelectedTargetRole = profile.TargetRole;
+        HoursPerWeek = profile.HoursPerWeek > 0 ? profile.HoursPerWeek : 5;
+    }
 
     private bool Validate()
     {
@@ -60,10 +79,10 @@ public partial class OnboardingViewModel : ObservableObject
 
         return true;
 
-        bool Fail(string msg)
+        bool Fail(string message)
         {
             HasError = true;
-            ErrorMessage = msg;
+            ErrorMessage = message;
             return false;
         }
     }
@@ -74,25 +93,77 @@ public partial class OnboardingViewModel : ObservableObject
         if (!Validate())
             return;
 
-        var profile = new UserProfile
-        {
-            FullName = FullName.Trim(),
-            StudyYear = SelectedStudyYear,
-            TargetRole = SelectedTargetRole,
-            HoursPerWeek = HoursPerWeek,
-            IsOnboardingComplete = true
-        };
+        var existingProfile = _storage.LoadProfile();
 
-        var ok = _storage.SaveProfile(profile);
-        if (!ok)
+        var profile = existingProfile ?? new UserProfile();
+
+        bool roleChanged = !profile.TargetRole.Equals(
+            SelectedTargetRole,
+            StringComparison.OrdinalIgnoreCase);
+
+        profile.FullName = FullName.Trim();
+        profile.StudyYear = SelectedStudyYear;
+        profile.TargetRole = SelectedTargetRole;
+        profile.HoursPerWeek = HoursPerWeek;
+        profile.IsOnboardingComplete = true;
+
+        profile.Skills ??= new List<SkillProgress>();
+
+        if (!profile.Skills.Any() || roleChanged)
+        {
+            AddRoleSkills(profile);
+        }
+
+        bool saved = _storage.SaveProfile(profile);
+
+        if (!saved)
         {
             HasError = true;
             ErrorMessage = "Sorry, something went wrong while saving your profile.";
             return;
         }
 
-        // Navigate back to dashboard
         await Shell.Current.GoToAsync("..");
+    }
+
+    private void AddRoleSkills(UserProfile profile)
+    {
+        var roleSkills = RoleSkillsService.GetRequiredSkills(profile.TargetRole);
+
+        foreach (var skillName in roleSkills)
+        {
+            bool alreadyExists = profile.Skills.Any(s =>
+                s.SkillName.Equals(skillName, StringComparison.OrdinalIgnoreCase));
+
+            if (!alreadyExists)
+            {
+                profile.Skills.Add(new SkillProgress
+                {
+                    SkillName = skillName,
+                    Status = SkillStatus.NotStarted,
+                    ConfidenceLevel = 1,
+                    EstimatedHours = GetEstimatedHours(skillName)
+                });
+            }
+        }
+    }
+
+    private int GetEstimatedHours(string skill)
+    {
+        return skill.ToLower() switch
+        {
+            "c#" => 12,
+            "sql" => 10,
+            "git" => 6,
+            "github" => 5,
+            "apis" => 10,
+            "data structures" => 14,
+            "python" => 12,
+            "machine learning" => 18,
+            "cloud" => 14,
+            "docker" => 10,
+            _ => 8
+        };
     }
 
     [RelayCommand]

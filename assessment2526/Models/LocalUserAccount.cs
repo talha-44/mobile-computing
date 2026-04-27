@@ -1,6 +1,4 @@
-﻿using assessment2526.Models;
-
-namespace assessment2526.Models
+﻿namespace assessment2526.Models
 {
     public class LocalUserAccount
     {

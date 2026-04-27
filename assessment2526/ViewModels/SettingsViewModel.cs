@@ -9,7 +9,7 @@ namespace assessment2526.ViewModels
         private readonly UserAccountStorageService _accountStorageService;
 
         [ObservableProperty] private bool isDarkMode;
-        [ObservableProperty] private string selectedFontSize;
+        [ObservableProperty] private string selectedFontSize = "Medium";
         [ObservableProperty] private string statusText = "";
         [ObservableProperty] private string currentUserEmail = "";
 
