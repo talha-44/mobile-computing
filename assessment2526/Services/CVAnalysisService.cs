@@ -45,7 +45,7 @@ namespace assessment2526.Services
                 result.StudyLevel = "Second Year";
             else if (text.Contains("first year"))
                 result.StudyLevel = "First Year";
-            else if (text.Contains("graduate"))
+            else if (text.Contains("graduate") || text.Contains("graduated"))
                 result.StudyLevel = "Graduate";
         }
 
@@ -57,7 +57,7 @@ namespace assessment2526.Services
                 result.DegreeSubject = "Software Engineering";
             else if (text.Contains("data science"))
                 result.DegreeSubject = "Data Science";
-            else if (text.Contains("artificial intelligence"))
+            else if (text.Contains("artificial intelligence") || text.Contains("ai"))
                 result.DegreeSubject = "Artificial Intelligence";
             else if (text.Contains("cyber security") || text.Contains("cybersecurity"))
                 result.DegreeSubject = "Cyber Security";
@@ -68,7 +68,8 @@ namespace assessment2526.Services
             string[] cities =
             {
                 "manchester", "london", "birmingham", "leeds", "liverpool",
-                "sheffield", "bristol", "nottingham", "glasgow", "edinburgh"
+                "sheffield", "bristol", "nottingham", "glasgow", "edinburgh",
+                "coventry", "cardiff", "newcastle", "leicester", "preston"
             };
 
             foreach (var city in cities)
@@ -83,7 +84,7 @@ namespace assessment2526.Services
 
         private static void DetectEducation(string text, CVAnalysisResult result)
         {
-            if (text.Contains("bsc") || text.Contains("university") || text.Contains("degree"))
+            if (text.Contains("bsc") || text.Contains("bachelor") || text.Contains("university") || text.Contains("degree"))
                 result.EducationSummary = "Higher education details detected";
 
             if (text.Contains("master") || text.Contains("msc"))
@@ -94,12 +95,13 @@ namespace assessment2526.Services
         {
             var experienceKeywords = new[]
             {
-                "intern", "placement", "work experience", "retail", "assistant",
-                "cashier", "customer service", "developer", "freelance", "part-time"
+                "intern", "internship", "placement", "work experience", "retail",
+                "assistant", "cashier", "customer service", "developer",
+                "freelance", "part-time", "volunteer", "project"
             };
 
             if (experienceKeywords.Any(text.Contains))
-                result.WorkExperienceSummary = "Work experience detected";
+                result.WorkExperienceSummary = "Work experience or practical project experience detected";
         }
 
         private static void DetectSkills(string text, CVAnalysisResult result)
@@ -107,6 +109,8 @@ namespace assessment2526.Services
             var skillKeywords = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
                 ["c#"] = "C#",
+                [".net"] = "C#",
+                [".net maui"] = "C#",
                 ["java"] = "Java",
                 ["python"] = "Python",
                 ["sql"] = "SQL",
@@ -115,10 +119,12 @@ namespace assessment2526.Services
                 ["html"] = "HTML",
                 ["css"] = "CSS",
                 ["javascript"] = "JavaScript",
-                ["apis"] = "APIs",
+                ["js"] = "JavaScript",
                 ["api"] = "APIs",
+                ["apis"] = "APIs",
                 ["rest api"] = "APIs",
                 ["database"] = "Databases",
+                ["databases"] = "Databases",
                 ["oop"] = "OOP",
                 ["object oriented"] = "OOP",
                 ["data structures"] = "Data Structures",
@@ -128,10 +134,18 @@ namespace assessment2526.Services
                 ["linux"] = "Linux",
                 ["react"] = "React",
                 ["node"] = "Node.js",
+                ["node.js"] = "Node.js",
                 ["machine learning"] = "Machine Learning",
-                ["ai"] = "AI",
+                ["deep learning"] = "Machine Learning",
+                ["tensorflow"] = "Machine Learning",
+                ["artificial intelligence"] = "AI",
+                [" ai "] = "AI",
                 ["cyber security"] = "Cyber Security",
-                ["cloud"] = "Cloud"
+                ["cybersecurity"] = "Cyber Security",
+                ["cloud"] = "Cloud",
+                ["excel"] = "Excel",
+                ["networking"] = "Networking",
+                ["ci/cd"] = "CI/CD"
             };
 
             foreach (var entry in skillKeywords)
@@ -163,6 +177,9 @@ namespace assessment2526.Services
 
             if (result.Skills.Contains("Cloud") || result.Skills.Contains("AWS") || result.Skills.Contains("Azure"))
                 result.Strengths.Add("Cloud Technologies");
+
+            if (result.Skills.Contains("Cyber Security") || result.Skills.Contains("Linux") || result.Skills.Contains("Networking"))
+                result.Strengths.Add("Security / Infrastructure");
         }
 
         private static void DetectMissingSkills(CVAnalysisResult result, string? targetRole)
@@ -177,7 +194,7 @@ namespace assessment2526.Services
                 bool hasSkill = result.Skills.Any(s =>
                     s.Equals(requiredSkill, StringComparison.OrdinalIgnoreCase));
 
-                if (!hasSkill)
+                if (!hasSkill && !result.MissingSkills.Contains(requiredSkill))
                     result.MissingSkills.Add(requiredSkill);
             }
         }
@@ -206,7 +223,7 @@ namespace assessment2526.Services
                 result.Recommendations.Add("Learn Git and GitHub to improve collaboration and version control skills.");
 
             if (!result.Skills.Contains("APIs"))
-                result.Recommendations.Add("Learn APIs and backend communication, as these are highly valuable in many software roles.");
+                result.Recommendations.Add("Learn APIs and backend communication, as these are valuable in many software roles.");
 
             if (!result.Skills.Contains("SQL"))
                 result.Recommendations.Add("Develop SQL and database skills to improve employability.");

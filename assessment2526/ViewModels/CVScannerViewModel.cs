@@ -125,7 +125,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
             if (status != PermissionStatus.Granted)
             {
                 StatusMessage = "Camera permission denied.";
-                AnalysisResult = "Camera permission denied. Please allow camera access.";
+                AnalysisResult = "Camera permission denied. Please allow camera access in device settings.";
                 return;
             }
 
@@ -156,7 +156,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
             StatusMessage = "Photo captured successfully.";
             AnalysisResult =
                 "📷 Photo captured successfully.\n\n" +
-                "Tap 'Analyse Photo' to run OCR and analyse the CV.";
+                "Tap 'Analyse Photo OCR' to extract text and analyse the CV.";
         }
         catch (Exception ex)
         {
@@ -202,14 +202,14 @@ public class CVScannerViewModel : INotifyPropertyChanged
                 StatusMessage = "Invalid file type selected.";
                 AnalysisResult =
                     "Only .txt files are supported right now.\n\n" +
-                    "For PDF or Word CVs, paste the text manually.";
+                    "For PDF or Word CVs, copy the text and paste it into the text box.";
                 return;
             }
 
             await using var stream = await file.OpenReadAsync();
             using var reader = new StreamReader(stream);
-            uploadedFileText = await reader.ReadToEndAsync();
 
+            uploadedFileText = await reader.ReadToEndAsync();
             CVText = uploadedFileText;
             IsFileUploaded = true;
 
@@ -257,7 +257,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
 
     private async Task AnalysePhoto()
     {
-        if (!IsImageCaptured || capturedImageBytes == null || capturedImageBytes.Length == 0)
+        if (!IsImageCaptured || capturedImageBytes.Length == 0)
         {
             StatusMessage = "No photo available to analyse.";
             AnalysisResult = "Please take a photo first.";
@@ -281,9 +281,9 @@ public class CVScannerViewModel : INotifyPropertyChanged
                     "OCR could not read text from this image.\n\n" +
                     "Try again with:\n" +
                     "- better lighting\n" +
-                    "- straighter CV photo\n" +
-                    "- closer camera distance\n" +
-                    "- larger text in frame";
+                    "- a straighter CV photo\n" +
+                    "- the CV closer to the camera\n" +
+                    "- larger text inside the frame";
                 TriggerFeedback();
                 return;
             }
@@ -340,12 +340,7 @@ public class CVScannerViewModel : INotifyPropertyChanged
         if (profile != null)
         {
             profile.SavedCvAnalysis = result;
-        }
-
-        UpdateProfileSkillsFromCV(result, storage, profile);
-
-        if (profile != null)
-        {
+            UpdateProfileSkillsFromCV(result, profile);
             storage.SaveProfile(profile);
         }
 
@@ -375,20 +370,15 @@ public class CVScannerViewModel : INotifyPropertyChanged
             $"Strengths: {strengthsText}\n" +
             $"Missing Skills: {missingSkillsText}\n\n" +
             $"Recommendations:\n• {recommendationsText}\n\n" +
-            "\"Next step: go to Skills and rate your confidence.\";";
+            "Next step: go to Skills and rate your confidence.";
 
         StatusMessage = "CV analysis completed successfully.";
         TriggerFeedback();
     }
 
-    private void UpdateProfileSkillsFromCV(CVAnalysisResult result, ProfileStorageService storage, UserProfile? profile)
+    private void UpdateProfileSkillsFromCV(CVAnalysisResult result, UserProfile profile)
     {
-        if (profile == null)
-            return;
-
         profile.Skills ??= new List<SkillProgress>();
-
-        bool changed = false;
 
         foreach (var detectedSkill in result.Skills)
         {
@@ -404,25 +394,16 @@ public class CVScannerViewModel : INotifyPropertyChanged
                     ConfidenceLevel = 2,
                     EstimatedHours = 8
                 });
-
-                changed = true;
             }
             else
             {
                 if (existingSkill.Status == SkillStatus.NotStarted)
-                {
                     existingSkill.Status = SkillStatus.InProgress;
-                    changed = true;
-                }
 
-                if (existingSkill.ConfidenceLevel == 0)
-                {
+                if (existingSkill.ConfidenceLevel < 1)
                     existingSkill.ConfidenceLevel = 2;
-                    changed = true;
-                }
             }
         }
-
     }
 
     private async void TriggerFeedback()
