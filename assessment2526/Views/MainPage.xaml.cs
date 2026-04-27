@@ -21,7 +21,14 @@ public partial class MainPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+
+        // Refresh makes sure the dashboard updates after CV scan, skills, jobs, or settings changes.
         _viewModel.Refresh();
+    }
+
+    private static Task GoToShellTabAsync(string route)
+    {
+        return Shell.Current.GoToAsync($"///{route}");
     }
 
     private async void OnStartOnboardingClicked(object sender, EventArgs e)
@@ -31,17 +38,17 @@ public partial class MainPage : ContentPage
 
     private async void OnScanCVClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("///CVScannerPage");
+        await GoToShellTabAsync("CVScannerPage");
     }
 
     private async void OnOpenSkillsClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("///SkillsPage");
+        await GoToShellTabAsync("SkillsPage");
     }
 
     private async void OnNearbyJobsClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("///NearbyJobsPage");
+        await GoToShellTabAsync("NearbyJobsPage");
     }
 
     private async void OnLearningHubClicked(object sender, EventArgs e)
@@ -51,7 +58,7 @@ public partial class MainPage : ContentPage
 
     private async void OnSettingsClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("///SettingsPage");
+        await GoToShellTabAsync("SettingsPage");
     }
 
     private async void OnHelpClicked(object sender, EventArgs e)
@@ -61,29 +68,31 @@ public partial class MainPage : ContentPage
 
     private async void OnNextStepTapped(object sender, TappedEventArgs e)
     {
-        if (_viewModel.NextStepTitle.Contains("Scan", StringComparison.OrdinalIgnoreCase))
+        var title = _viewModel.NextStepTitle ?? "";
+
+        if (title.Contains("Scan", StringComparison.OrdinalIgnoreCase))
         {
-            await Shell.Current.GoToAsync("///CVScannerPage");
+            await GoToShellTabAsync("CVScannerPage");
             return;
         }
 
-        if (_viewModel.NextStepTitle.Contains("Track", StringComparison.OrdinalIgnoreCase) ||
-            _viewModel.NextStepTitle.Contains("Rating", StringComparison.OrdinalIgnoreCase))
+        if (title.Contains("Track", StringComparison.OrdinalIgnoreCase) ||
+            title.Contains("Rating", StringComparison.OrdinalIgnoreCase))
         {
-            await Shell.Current.GoToAsync("///SkillsPage");
+            await GoToShellTabAsync("SkillsPage");
             return;
         }
 
-        if (_viewModel.NextStepTitle.Contains("Strengthen", StringComparison.OrdinalIgnoreCase) ||
-            _viewModel.NextStepTitle.Contains("Learn", StringComparison.OrdinalIgnoreCase))
+        if (title.Contains("Strengthen", StringComparison.OrdinalIgnoreCase) ||
+            title.Contains("Learn", StringComparison.OrdinalIgnoreCase))
         {
             await Shell.Current.GoToAsync(nameof(LearningHubPage));
             return;
         }
 
-        if (_viewModel.NextStepTitle.Contains("Job", StringComparison.OrdinalIgnoreCase))
+        if (title.Contains("Job", StringComparison.OrdinalIgnoreCase))
         {
-            await Shell.Current.GoToAsync("///NearbyJobsPage");
+            await GoToShellTabAsync("NearbyJobsPage");
             return;
         }
 
@@ -97,21 +106,21 @@ public partial class MainPage : ContentPage
 
     private async void OnSkillGapTapped(object sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync("///SkillsPage");
+        await GoToShellTabAsync("SkillsPage");
     }
 
     private async void OnCvSummaryTapped(object sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync("///CVScannerPage");
+        await GoToShellTabAsync("CVScannerPage");
     }
 
     private async void OnJobMatchTapped(object sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync("///NearbyJobsPage");
+        await GoToShellTabAsync("NearbyJobsPage");
     }
 
     private async void OnRoadmapTapped(object sender, TappedEventArgs e)
     {
-        await Shell.Current.GoToAsync("///SkillsPage");
+        await GoToShellTabAsync("SkillsPage");
     }
 }

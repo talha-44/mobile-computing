@@ -38,6 +38,9 @@ namespace assessment2526.ViewModels
         [ObservableProperty] private string nextStepDescription = "";
         [ObservableProperty] private string nextStepReason = "";
 
+        [ObservableProperty] private string appGuideTitle = "How to use Career Coach";
+        [ObservableProperty] private string appGuideText = "";
+
         public DashboardViewModel(ProfileStorageService storage)
         {
             _storage = storage;
@@ -72,6 +75,9 @@ namespace assessment2526.ViewModels
             BuildJobSummary();
 
             bool hasJobSearch = !string.IsNullOrWhiteSpace(NearbyJobsMemoryService.LastCity);
+
+            AppGuideText =
+                "Best flow: 1) Scan your CV, 2) review your skills and confidence, 3) use Learning Hub, 4) search nearby jobs.";
 
             if (!skills.Any())
             {
@@ -163,15 +169,9 @@ namespace assessment2526.ViewModels
                 .Where(s => s.Status != SkillStatus.Completed || s.ConfidenceLevel <= 2)
                 .Sum(s => s.EstimatedHours);
 
-            if (profile.HoursPerWeek > 0)
-            {
-                var weeks = Math.Ceiling((double)remainingHours / profile.HoursPerWeek);
-                EstimatedTimeText = $"{weeks} weeks remaining";
-            }
-            else
-            {
-                EstimatedTimeText = "Set hours per week";
-            }
+            EstimatedTimeText = profile.HoursPerWeek > 0
+                ? $"{Math.Ceiling((double)remainingHours / profile.HoursPerWeek)} weeks remaining"
+                : "Set hours per week";
 
             CareerReadinessScore = CalculateCareerReadinessScore(
                 skills,
@@ -216,6 +216,8 @@ namespace assessment2526.ViewModels
             NextStepTitle = "Complete Profile Setup";
             NextStepDescription = "Create your profile to unlock personalised career guidance.";
             NextStepReason = "Your target role and study details are needed first.";
+
+            AppGuideText = "Create your profile, then scan your CV to begin personalised career guidance.";
         }
 
         private void BuildCvSummary(assessment2526.Models.CVAnalysisResult? cv, bool hasCvAnalysis)
@@ -245,33 +247,32 @@ namespace assessment2526.ViewModels
         {
             bool hasJobSearch = !string.IsNullOrWhiteSpace(NearbyJobsMemoryService.LastCity);
 
-            if (hasJobSearch)
-            {
-                NearbyJobsSummaryText =
-                    $"{NearbyJobsMemoryService.LastResultCount} jobs in {NearbyJobsMemoryService.LastCity}";
-
-                if (NearbyJobsMemoryService.BestMatchJob != null)
-                {
-                    var best = NearbyJobsMemoryService.BestMatchJob;
-
-                    BestJobMatchText = $"{best.Title} • {best.MatchScore}% match";
-
-                    BestJobMissingSkillsText =
-                        best.MissingSkillsText != "No major missing skills detected"
-                            ? best.MissingSkillsText
-                            : "No major missing skills";
-                }
-                else
-                {
-                    BestJobMatchText = "No best job match yet";
-                    BestJobMissingSkillsText = "No missing skills identified";
-                }
-            }
-            else
+            if (!hasJobSearch)
             {
                 NearbyJobsSummaryText = "Search jobs near you";
                 BestJobMatchText = "No job match yet";
                 BestJobMissingSkillsText = "Job skill gaps appear here";
+                return;
+            }
+
+            NearbyJobsSummaryText =
+                $"{NearbyJobsMemoryService.LastResultCount} jobs in {NearbyJobsMemoryService.LastCity}";
+
+            if (NearbyJobsMemoryService.BestMatchJob != null)
+            {
+                var best = NearbyJobsMemoryService.BestMatchJob;
+
+                BestJobMatchText = $"{best.Title} • {best.MatchScore}% match";
+
+                BestJobMissingSkillsText =
+                    best.MissingSkillsText != "No major missing skills detected"
+                        ? best.MissingSkillsText
+                        : "No major missing skills";
+            }
+            else
+            {
+                BestJobMatchText = "No best job match yet";
+                BestJobMissingSkillsText = "No missing skills identified";
             }
         }
 
@@ -308,14 +309,10 @@ namespace assessment2526.ViewModels
 
         private string GetReadinessBadge(int score)
         {
-            if (score >= 85)
-                return "Job Ready";
-            if (score >= 70)
-                return "Strong Progress";
-            if (score >= 50)
-                return "Developing Well";
-            if (score >= 30)
-                return "Building Foundations";
+            if (score >= 85) return "Job Ready";
+            if (score >= 70) return "Strong Progress";
+            if (score >= 50) return "Developing Well";
+            if (score >= 30) return "Building Foundations";
 
             return "Getting Started";
         }
