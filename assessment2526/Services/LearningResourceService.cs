@@ -657,52 +657,137 @@ namespace assessment2526.Services
             if (string.IsNullOrWhiteSpace(skillName))
                 return new List<LearningResourceItem>();
 
-            return _resourceMap.TryGetValue(skillName, out var resources)
+            string normalisedSkill = NormaliseSkillName(skillName);
+
+            return _resourceMap.TryGetValue(normalisedSkill, out var resources)
                 ? resources
-                : new List<LearningResourceItem>();
+                : BuildGenericResources(normalisedSkill);
         }
 
         public static List<LearningResourceItem> GetResourcesForSkillAndConfidence(string skillName, int confidenceLevel)
         {
-            var allResources = GetResourcesForSkill(skillName);
+            if (string.IsNullOrWhiteSpace(skillName))
+                return new List<LearningResourceItem>();
 
-            if (!allResources.Any())
-                return allResources;
-
-            List<LearningResourceItem> filtered;
+            string normalisedSkill = NormaliseSkillName(skillName);
+            var allResources = GetResourcesForSkill(normalisedSkill);
 
             if (confidenceLevel <= 2)
             {
-                filtered = allResources
-                    .Where(r =>
-                        r.Level.Contains("Beginner", StringComparison.OrdinalIgnoreCase) ||
-                        r.Level.Contains("Foundation", StringComparison.OrdinalIgnoreCase))
-                    .Take(3)
-                    .ToList();
-            }
-            else if (confidenceLevel == 3)
-            {
-                filtered = allResources
-                    .Where(r =>
-                        r.Level.Contains("Intermediate", StringComparison.OrdinalIgnoreCase) ||
-                        r.Level.Contains("Project", StringComparison.OrdinalIgnoreCase))
-                    .Take(3)
-                    .ToList();
-            }
-            else
-            {
-                filtered = allResources
-                    .Where(r =>
-                        r.Level.Contains("Advanced", StringComparison.OrdinalIgnoreCase) ||
-                        r.Level.Contains("Project", StringComparison.OrdinalIgnoreCase) ||
-                        r.Level.Contains("Interview", StringComparison.OrdinalIgnoreCase))
-                    .Take(3)
-                    .ToList();
+                return BuildLevelResources(
+                    normalisedSkill,
+                    "Beginner",
+                    "Build the foundations",
+                    allResources.Take(2).ToList());
             }
 
-            return filtered.Any()
-                ? filtered
-                : allResources.Take(3).ToList();
+            if (confidenceLevel == 3)
+            {
+                return BuildLevelResources(
+                    normalisedSkill,
+                    "Intermediate",
+                    "Practise with projects and applied examples",
+                    allResources.Take(1).ToList());
+            }
+
+            return BuildLevelResources(
+                normalisedSkill,
+                "Advanced",
+                "Polish your skill for portfolio, interviews, and job readiness",
+                allResources.Take(1).ToList());
+        }
+
+        private static string NormaliseSkillName(string skillName)
+        {
+            return skillName.Trim() switch
+            {
+                ".NET MAUI" => "C#",
+                "Mobile UI" => "C#",
+                "Testing" => "C#",
+                "Excel" => "Data Analyst",
+                "Data Visualisation" => "Data Analyst",
+                "Data Processing" => "Machine Learning",
+                "Deep Learning" => "Machine Learning",
+                "TensorFlow" => "Machine Learning",
+                "Networking" => "Cyber Security",
+                "Security Tools" => "Cyber Security",
+                "Threat Analysis" => "Cyber Security",
+                "CI/CD" => "DevOps",
+                "DevOps" => "Cloud",
+                "Communication" => "GitHub",
+                "Problem Solving" => "Data Structures",
+                _ => skillName.Trim()
+            };
+        }
+
+        private static List<LearningResourceItem> BuildLevelResources(
+            string skillName,
+            string level,
+            string purpose,
+            List<LearningResourceItem> baseResources)
+        {
+            var resources = new List<LearningResourceItem>();
+
+            resources.Add(new LearningResourceItem
+            {
+                Title = $"{skillName} - {level} learning path",
+                Provider = "Career Coach Recommendation",
+                Level = level,
+                Url = baseResources.FirstOrDefault()?.Url ?? "https://www.freecodecamp.org/news/",
+                Description = $"{purpose}. This recommendation is selected based on your confidence level."
+            });
+
+            resources.AddRange(baseResources);
+
+            resources.Add(new LearningResourceItem
+            {
+                Title = $"{skillName} practice task",
+                Provider = "Career Coach Project",
+                Level = level == "Beginner" ? "Foundation Project" : "Project",
+                Url = "https://www.freecodecamp.org/news/",
+                Description = level switch
+                {
+                    "Beginner" => $"Create a small beginner exercise using {skillName} to build confidence.",
+                    "Intermediate" => $"Build a portfolio-style mini project using {skillName}.",
+                    _ => $"Polish an advanced portfolio project and prepare interview explanations for {skillName}."
+                }
+            });
+
+            return resources
+                .Where(r => !string.IsNullOrWhiteSpace(r.Title))
+                .Take(3)
+                .ToList();
+        }
+
+        private static List<LearningResourceItem> BuildGenericResources(string skillName)
+        {
+            return new List<LearningResourceItem>
+            {
+                new LearningResourceItem
+                {
+                    Title = $"Learn {skillName}",
+                    Provider = "freeCodeCamp",
+                    Level = "Beginner",
+                    Url = "https://www.freecodecamp.org/news/",
+                    Description = $"Start with a general learning resource and search for {skillName}-specific tutorials."
+                },
+                new LearningResourceItem
+                {
+                    Title = $"{skillName} project practice",
+                    Provider = "Career Coach Project",
+                    Level = "Project",
+                    Url = "https://www.freecodecamp.org/news/",
+                    Description = $"Apply {skillName} in a small project so you can add evidence to your portfolio."
+                },
+                new LearningResourceItem
+                {
+                    Title = $"{skillName} interview preparation",
+                    Provider = "Career Coach Interview Prep",
+                    Level = "Advanced",
+                    Url = "https://www.freecodecamp.org/news/",
+                    Description = $"Prepare examples explaining how you have used {skillName} in coursework or projects."
+                }
+            };
         }
     }
-}
+} 
