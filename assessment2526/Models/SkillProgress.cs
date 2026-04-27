@@ -15,15 +15,14 @@ namespace CareerCoach.Models
 
         public SkillStatus Status { get; set; } = SkillStatus.NotStarted;
 
+        // User self-rating from 1 to 5. This controls Learning Hub resource level.
         public int ConfidenceLevel { get; set; } = 1;
 
-        // Estimated time to learn this skill
+        // Used by the dashboard to estimate learning time.
         public int EstimatedHours { get; set; } = 10;
 
-        // Track completion date
         public DateTime? CompletedDate { get; set; }
 
-        // UI Color
         public Color StatusColor => Status switch
         {
             SkillStatus.Completed => Colors.Green,
@@ -32,7 +31,6 @@ namespace CareerCoach.Models
             _ => Colors.Gray
         };
 
-        // UI Icon
         public string StatusIcon => Status switch
         {
             SkillStatus.Completed => "✔",
@@ -40,7 +38,6 @@ namespace CareerCoach.Models
             SkillStatus.NotStarted => "✖",
             _ => "?"
         };
-        
 
         public string ConfidenceText => ConfidenceLevel switch
         {

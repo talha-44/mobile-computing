@@ -38,12 +38,24 @@ namespace assessment2526.ViewModels
             {
                 profile.Skills ??= new List<SkillProgress>();
 
-                foreach (var skill in profile.Skills)
+                foreach (var skill in profile.Skills
+                             .Where(s => !string.IsNullOrWhiteSpace(s.SkillName))
+                             .OrderBy(s => s.Status)
+                             .ThenBy(s => s.ConfidenceLevel)
+                             .ThenBy(s => s.SkillName))
+                {
+                    if (skill.ConfidenceLevel < 1)
+                        skill.ConfidenceLevel = 1;
+
+                    if (skill.ConfidenceLevel > 5)
+                        skill.ConfidenceLevel = 5;
+
                     Skills.Add(skill);
+                }
             }
 
             UpdateSummaries();
-            UpdateCvDetectedSkills();
+            UpdateCvDetectedSkills(profile);
         }
 
         private void UpdateSummaries()
@@ -58,18 +70,19 @@ namespace assessment2526.ViewModels
                 : 0;
 
             ProgressSummaryText =
-                $"Completed: {completed}   |   In Progress: {inProgress}   |   Not Started: {notStarted}\n" +
-                $"Average Confidence: {averageConfidence:F1}/5";
+                total > 0
+                    ? $"Completed: {completed} | In Progress: {inProgress} | Not Started: {notStarted}\nAverage Confidence: {averageConfidence:F1}/5"
+                    : "No skills are being tracked yet.";
 
             PageSummaryText =
                 total > 0
-                    ? "Use this page to confirm what the CV scanner found, update your real progress, and rate how confident you are in each skill."
-                    : "No tracked skills found yet. Scan your CV first or add skills through your profile flow.";
+                    ? "Review the skills detected from your CV, then rate your progress and confidence so the app can recommend the right learning resources."
+                    : "No tracked skills found yet. Scan your CV first to generate a personalised skills list.";
         }
 
-        private void UpdateCvDetectedSkills()
+        private void UpdateCvDetectedSkills(assessment2526.Models.UserProfile? profile)
         {
-            var cv = CVAnalysisService.LastAnalysis;
+            var cv = profile?.SavedCvAnalysis;
 
             if (cv != null && cv.Skills.Any())
             {
@@ -92,16 +105,28 @@ namespace assessment2526.ViewModels
                 return;
             }
 
+            foreach (var skill in Skills)
+            {
+                if (skill.ConfidenceLevel < 1)
+                    skill.ConfidenceLevel = 1;
+
+                if (skill.ConfidenceLevel > 5)
+                    skill.ConfidenceLevel = 5;
+
+                if (skill.Status == SkillStatus.Completed && skill.CompletedDate == null)
+                    skill.CompletedDate = DateTime.Now;
+            }
+
             profile.Skills = Skills.ToList();
 
             bool success = _storageService.SaveProfile(profile);
 
             SaveStatusText = success
-                ? "Skills saved successfully."
+                ? "Skills saved successfully. Learning Hub and dashboard recommendations are now updated."
                 : "Something went wrong while saving skills.";
 
             UpdateSummaries();
-            UpdateCvDetectedSkills();
+            UpdateCvDetectedSkills(profile);
         }
     }
 }
