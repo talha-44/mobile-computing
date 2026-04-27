@@ -20,11 +20,11 @@ namespace assessment2526.Services
             int resultsPerPage = 20,
             double maxDistanceMiles = 50)
         {
-            if (string.IsNullOrWhiteSpace(AppId) || AppId == "YOUR_NEW_ADZUNA_APP_ID" ||
-                string.IsNullOrWhiteSpace(AppKey) || AppKey == "YOUR_NEW_ADZUNA_APP_KEY")
-            {
-                throw new InvalidOperationException("Adzuna API credentials are missing. Add your app_id and app_key first.");
-            }
+            if (string.IsNullOrWhiteSpace(role))
+                throw new ArgumentException("Job role cannot be empty.");
+
+            if (string.IsNullOrWhiteSpace(city))
+                throw new ArgumentException("City cannot be empty.");
 
             var what = Uri.EscapeDataString(role);
             var where = Uri.EscapeDataString(city);
@@ -51,42 +51,58 @@ namespace assessment2526.Services
             if (!doc.RootElement.TryGetProperty("results", out var resultsElement))
                 return jobs;
 
+            bool hasUserCoordinates = userLatitude != 0 && userLongitude != 0;
+
             foreach (var item in resultsElement.EnumerateArray())
             {
-                string title = item.TryGetProperty("title", out var titleEl) ? titleEl.GetString() ?? "" : "";
-                string company = "";
-                string location = "";
-                string salary = "";
-                string description = item.TryGetProperty("description", out var descEl) ? descEl.GetString() ?? "" : "";
-                string applyUrl = item.TryGetProperty("redirect_url", out var urlEl) ? urlEl.GetString() ?? "" : "";
+                string title = item.TryGetProperty("title", out var titleEl)
+                    ? titleEl.GetString() ?? ""
+                    : "";
 
-                double latitude = item.TryGetProperty("latitude", out var latEl) && latEl.ValueKind != JsonValueKind.Null
-                    ? latEl.GetDouble()
-                    : 0;
+                string description = item.TryGetProperty("description", out var descEl)
+                    ? descEl.GetString() ?? ""
+                    : "";
 
-                double longitude = item.TryGetProperty("longitude", out var lonEl) && lonEl.ValueKind != JsonValueKind.Null
-                    ? lonEl.GetDouble()
-                    : 0;
+                string applyUrl = item.TryGetProperty("redirect_url", out var urlEl)
+                    ? urlEl.GetString() ?? ""
+                    : "";
+
+                string company = "Unknown company";
+                string location = city;
 
                 if (item.TryGetProperty("company", out var companyEl) &&
                     companyEl.TryGetProperty("display_name", out var companyNameEl))
                 {
-                    company = companyNameEl.GetString() ?? "";
+                    company = companyNameEl.GetString() ?? "Unknown company";
                 }
 
                 if (item.TryGetProperty("location", out var locationEl) &&
                     locationEl.TryGetProperty("display_name", out var locationNameEl))
                 {
-                    location = locationNameEl.GetString() ?? "";
+                    location = locationNameEl.GetString() ?? city;
                 }
 
-                decimal? minSalary = item.TryGetProperty("salary_min", out var minEl) && minEl.ValueKind != JsonValueKind.Null
+                double latitude = item.TryGetProperty("latitude", out var latEl) &&
+                                  latEl.ValueKind != JsonValueKind.Null
+                    ? latEl.GetDouble()
+                    : 0;
+
+                double longitude = item.TryGetProperty("longitude", out var lonEl) &&
+                                   lonEl.ValueKind != JsonValueKind.Null
+                    ? lonEl.GetDouble()
+                    : 0;
+
+                decimal? minSalary = item.TryGetProperty("salary_min", out var minEl) &&
+                                     minEl.ValueKind != JsonValueKind.Null
                     ? minEl.GetDecimal()
                     : null;
 
-                decimal? maxSalary = item.TryGetProperty("salary_max", out var maxEl) && maxEl.ValueKind != JsonValueKind.Null
+                decimal? maxSalary = item.TryGetProperty("salary_max", out var maxEl) &&
+                                     maxEl.ValueKind != JsonValueKind.Null
                     ? maxEl.GetDecimal()
                     : null;
+
+                string salary;
 
                 if (minSalary.HasValue && maxSalary.HasValue)
                     salary = $"£{minSalary.Value:N0} - £{maxSalary.Value:N0}";
@@ -99,7 +115,7 @@ namespace assessment2526.Services
 
                 double distanceMiles = 0;
 
-                if (latitude != 0 && longitude != 0)
+                if (hasUserCoordinates && latitude != 0 && longitude != 0)
                 {
                     distanceMiles = CalculateDistanceMiles(userLatitude, userLongitude, latitude, longitude);
                 }
@@ -107,10 +123,12 @@ namespace assessment2526.Services
                 jobs.Add(new JobListing
                 {
                     Title = title,
-                    Company = string.IsNullOrWhiteSpace(company) ? "Unknown company" : company,
-                    Location = string.IsNullOrWhiteSpace(location) ? city : location,
+                    Company = company,
+                    Location = location,
                     Salary = salary,
-                    Description = string.IsNullOrWhiteSpace(description) ? "No description available." : description,
+                    Description = string.IsNullOrWhiteSpace(description)
+                        ? "No description available."
+                        : description,
                     ApplyUrl = applyUrl,
                     Latitude = latitude,
                     Longitude = longitude,
@@ -118,9 +136,16 @@ namespace assessment2526.Services
                 });
             }
 
+            if (hasUserCoordinates)
+            {
+                return jobs
+                    .Where(j => j.DistanceMiles > 0 && j.DistanceMiles <= maxDistanceMiles)
+                    .OrderBy(j => j.DistanceMiles)
+                    .ToList();
+            }
+
             return jobs
-                .Where(j => j.DistanceMiles > 0 && j.DistanceMiles <= maxDistanceMiles)
-                .OrderBy(j => j.DistanceMiles)
+                .OrderBy(j => j.Title)
                 .ToList();
         }
 
