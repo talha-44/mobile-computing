@@ -12,7 +12,7 @@
 
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
-                    BackgroundColor="{AppThemeBinding Light=#34C759, Dark=#1F4D35}"
+                    BackgroundColor="{AppThemeBinding Light=#1E40AF, Dark=#2563EB}"
                     StrokeShape="RoundRectangle 18"
                     Padding="18">
 
