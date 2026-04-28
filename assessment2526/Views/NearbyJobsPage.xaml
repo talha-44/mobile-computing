@@ -4,17 +4,17 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="assessment2526.Views.NearbyJobsPage"
     Title="Nearby Jobs"
-    BackgroundColor="{AppThemeBinding Light=#F7F9FC, Dark=#121212}">
+    BackgroundColor="{AppThemeBinding Light=#F5F7FB, Dark=#121212}">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="18">
 
             <!-- HEADER -->
-            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+            <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
-                    BackgroundColor="{AppThemeBinding Light=#6A1B9A, Dark=#3B1F5C}"
-                    StrokeShape="RoundRectangle 18"
-                    Padding="18">
+                    BackgroundColor="{AppThemeBinding Light=#1E40AF, Dark=#2563EB}"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20">
 
                 <VerticalStackLayout Spacing="8">
 
@@ -25,47 +25,47 @@
 
                     <Label Text="Find live jobs near your location, compare your fit, and see what skills you need next."
                            FontSize="{DynamicResource BodyFontSize}"
-                           TextColor="#F3E5FF" />
+                           TextColor="#E0E7FF" />
 
                 </VerticalStackLayout>
 
             </Border>
 
             <!-- SEARCH PANEL -->
-            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+            <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                    StrokeShape="RoundRectangle 14"
-                    Padding="15">
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
 
                 <VerticalStackLayout Spacing="12">
 
                     <Label Text="Search Setup"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource SectionFontSize}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
                     <Label Text="Target Role"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource BodyFontSize}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
                     <Entry Placeholder="e.g. Software Engineer"
                            Text="{Binding TargetRole}"
-                           PlaceholderColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
-                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+                           PlaceholderColor="{AppThemeBinding Light=#64748B, Dark=#A0A0A0}"
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}"
+                           BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#2A2A2A}" />
 
                     <Label Text="City"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource BodyFontSize}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
                     <Entry Placeholder="Use GPS or type a city manually"
                            Text="{Binding CurrentCity}"
-                           PlaceholderColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
-                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+                           PlaceholderColor="{AppThemeBinding Light=#64748B, Dark=#A0A0A0}"
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}"
+                           BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#2A2A2A}" />
 
                     <Grid ColumnDefinitions="*,*"
                           ColumnSpacing="10">
@@ -73,16 +73,18 @@
                         <Button Grid.Column="0"
                                 Text="Use My Location 📍"
                                 Command="{Binding UseMyLocationCommand}"
-                                BackgroundColor="#007AFF"
+                                BackgroundColor="{AppThemeBinding Light=#1E40AF, Dark=#2563EB}"
                                 TextColor="White"
+                                FontAttributes="Bold"
                                 CornerRadius="12"
                                 HeightRequest="50" />
 
                         <Button Grid.Column="1"
                                 Text="Find Jobs 🔎"
                                 Command="{Binding FindJobsCommand}"
-                                BackgroundColor="#34C759"
+                                BackgroundColor="{AppThemeBinding Light=#334155, Dark=#475569}"
                                 TextColor="White"
+                                FontAttributes="Bold"
                                 CornerRadius="12"
                                 HeightRequest="50" />
 
@@ -93,21 +95,23 @@
             </Border>
 
             <!-- STATUS -->
-            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+            <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
-                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                    StrokeShape="RoundRectangle 14"
-                    Padding="12">
+                    BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#1E293B}"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
 
                 <VerticalStackLayout Spacing="6">
+
                     <Label Text="Search Status"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource SectionFontSize}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
                     <Label Text="{Binding StatusText}"
                            FontSize="{DynamicResource BodyFontSize}"
-                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                           TextColor="{AppThemeBinding Light=#475569, Dark=#D0D0D0}" />
+
                 </VerticalStackLayout>
 
             </Border>
@@ -116,16 +120,17 @@
             <Label Text="Job Results"
                    FontSize="{DynamicResource SectionFontSize}"
                    FontAttributes="Bold"
-                   TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                   TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
             <CollectionView ItemsSource="{Binding Jobs}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+
+                        <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                                 StrokeThickness="1"
                                 BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                                StrokeShape="RoundRectangle 14"
-                                Padding="14"
+                                StrokeShape="RoundRectangle 16"
+                                Padding="16"
                                 Margin="0,0,0,12">
 
                             <VerticalStackLayout Spacing="8">
@@ -133,11 +138,11 @@
                                 <Label Text="{Binding Title}"
                                        FontAttributes="Bold"
                                        FontSize="{DynamicResource SectionFontSize}"
-                                       TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                                       TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
                                 <Label Text="{Binding Company}"
                                        FontSize="{DynamicResource BodyFontSize}"
-                                       TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                                       TextColor="{AppThemeBinding Light=#475569, Dark=#D0D0D0}" />
 
                                 <Grid ColumnDefinitions="*,*"
                                       ColumnSpacing="10">
@@ -145,13 +150,13 @@
                                     <Label Grid.Column="0"
                                            Text="{Binding Location}"
                                            FontSize="{DynamicResource BodyFontSize}"
-                                           TextColor="{AppThemeBinding Light=#1565C0, Dark=#64B5F6}" />
+                                           TextColor="{AppThemeBinding Light=#1E40AF, Dark=#93C5FD}" />
 
                                     <Label Grid.Column="1"
                                            Text="{Binding Salary}"
                                            HorizontalTextAlignment="End"
                                            FontSize="{DynamicResource BodyFontSize}"
-                                           TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />
+                                           TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}" />
 
                                 </Grid>
 
@@ -161,40 +166,44 @@
                                     <Label Grid.Column="0"
                                            Text="{Binding DistanceMiles, StringFormat='Distance: {0:F1} miles'}"
                                            FontSize="{DynamicResource BodyFontSize}"
-                                           TextColor="{AppThemeBinding Light=#6A1B9A, Dark=#BA68C8}" />
+                                           TextColor="{AppThemeBinding Light=#475569, Dark=#D0D0D0}" />
 
                                     <Label Grid.Column="1"
                                            Text="{Binding MatchScore, StringFormat='Match: {0}%'}"
                                            HorizontalTextAlignment="End"
+                                           FontAttributes="Bold"
                                            FontSize="{DynamicResource BodyFontSize}"
-                                           TextColor="{AppThemeBinding Light=#D84315, Dark=#FFAB91}" />
+                                           TextColor="{AppThemeBinding Light=#1E40AF, Dark=#93C5FD}" />
 
                                 </Grid>
 
                                 <Label Text="{Binding MatchSummary, StringFormat='Why it matches: {0}'}"
                                        FontSize="{DynamicResource BodyFontSize}"
-                                       TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                                       TextColor="{AppThemeBinding Light=#475569, Dark=#D0D0D0}" />
 
                                 <Label Text="{Binding MissingSkillsText, StringFormat='Missing skills: {0}'}"
                                        FontSize="{DynamicResource BodyFontSize}"
-                                       TextColor="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}" />
+                                       TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
 
                                 <Label Text="{Binding Description}"
                                        FontSize="{DynamicResource BodyFontSize}"
                                        LineBreakMode="TailTruncation"
                                        MaxLines="3"
-                                       TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                                       TextColor="{AppThemeBinding Light=#475569, Dark=#D0D0D0}" />
 
                                 <Button Text="Open Job"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenJobCommand}"
                                         CommandParameter="{Binding .}"
-                                        BackgroundColor="#FF9500"
+                                        BackgroundColor="{AppThemeBinding Light=#1E40AF, Dark=#2563EB}"
                                         TextColor="White"
-                                        CornerRadius="12" />
+                                        FontAttributes="Bold"
+                                        CornerRadius="12"
+                                        HeightRequest="48" />
 
                             </VerticalStackLayout>
 
                         </Border>
+
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
