@@ -32,6 +32,7 @@
 
             </Border>
 
+            <!-- Login form with email and password inputs -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -73,6 +74,7 @@
                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
 
+                    <!-- Error message shown conditionally on failed login -->
                     <Border Stroke="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}"
                             StrokeThickness="1"
                             StrokeShape="RoundRectangle 10"
@@ -85,6 +87,7 @@
                                AutomationProperties.Name="{Binding ErrorMessage}" />
                     </Border>
 
+                    <!-- Primary and secondary action buttons -->
                     <Button Text="Log In"
                             Command="{Binding LoginCommand}"
                             BackgroundColor="#007AFF"

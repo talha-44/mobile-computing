@@ -9,7 +9,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="18">
 
-            <!-- HEADER -->
+            <!-- HEADER - intro and page description -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#1E40AF, Dark=#2563EB}"
@@ -31,7 +31,7 @@
 
             </Border>
 
-            <!-- LIVE STATUS -->
+            <!-- LIVE STATUS - shows processing activity and provides quick nav to skills -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -45,6 +45,7 @@
                            FontSize="{DynamicResource SectionFontSize}"
                            TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
+                    <!-- Busy indicator appears during analysis operations -->
                     <HorizontalStackLayout Spacing="10">
                         <ActivityIndicator IsRunning="{Binding IsBusy}"
                                            IsVisible="{Binding IsBusy}"
@@ -57,6 +58,7 @@
                                TextColor="{AppThemeBinding Light=#1E40AF, Dark=#93C5FD}" />
                     </HorizontalStackLayout>
 
+                    <!-- CTA to navigate to SkillsPage after analysis is complete -->
                     <Button Text="Next: Review My Skills 🛠"
                             Clicked="OnReviewSkillsClicked"
                             BackgroundColor="{AppThemeBinding Light=#1E40AF, Dark=#2563EB}"
@@ -69,7 +71,7 @@
 
             </Border>
 
-            <!-- CAMERA ANALYSIS -->
+            <!-- CAMERA ANALYSIS - OCR from photo capture -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#1E293B}"
@@ -95,6 +97,7 @@
                             CornerRadius="12"
                             HeightRequest="50" />
 
+                    <!-- Disabled until a photo is captured -->
                     <Button Text="Analyse Photo OCR"
                             Command="{Binding AnalysePhotoCommand}"
                             BackgroundColor="{AppThemeBinding Light=#334155, Dark=#475569}"
@@ -107,7 +110,7 @@
 
             </Border>
 
-            <!-- FILE ANALYSIS -->
+            <!-- FILE ANALYSIS - direct text file upload -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -145,7 +148,7 @@
 
             </Border>
 
-            <!-- TEXT ANALYSIS -->
+            <!-- TEXT ANALYSIS - most reliable method, manual paste -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -163,6 +166,7 @@
                            FontSize="{DynamicResource BodyFontSize}"
                            TextColor="{AppThemeBinding Light=#475569, Dark=#D0D0D0}" />
 
+                    <!-- Bindable editor for CV content input -->
                     <Editor Placeholder="Paste CV text here..."
                             Text="{Binding CVText}"
                             AutoSize="TextChanges"
@@ -183,7 +187,7 @@
 
             </Border>
 
-            <!-- PREVIEW -->
+            <!-- PREVIEW - displays captured or selected image -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -205,7 +209,7 @@
 
             </Border>
 
-            <!-- ANALYSIS RESULT -->
+            <!-- ANALYSIS RESULT - scrollable output from ML/AI processing -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -224,11 +228,11 @@
                                FontSize="{DynamicResource BodyFontSize}"
                                TextColor="{AppThemeBinding Light=#475569, Dark=#D0D0D0}" />
                     </ScrollView>
-                    
+
                 </VerticalStackLayout>
 
             </Border>
 
         </VerticalStackLayout>
     </ScrollView>
-</ContentPage> 
+</ContentPage>

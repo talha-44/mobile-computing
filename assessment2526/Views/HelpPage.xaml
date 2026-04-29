@@ -9,6 +9,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="18">
 
+            <!-- Header section with app overview -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#546E7A, Dark=#263238}"
@@ -30,6 +31,7 @@
 
             </Border>
 
+            <!-- Step 1: Profile creation and personalization -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -46,6 +48,7 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Step 2: Multiple CV input methods (text, file, OCR) -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -62,6 +65,7 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Step 3: Skills tracking and confidence ratings -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -78,6 +82,7 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Step 4: Job search with location-based filtering -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -94,6 +99,7 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Step 5: Learning resources and skill progression tracking -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -110,6 +116,7 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Step 6: Dashboard cards for quick page navigation -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -126,6 +133,7 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Step 7: Settings and accessibility options -->
             <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"

@@ -95,7 +95,7 @@
 
             </Border>
 
-            <!-- RESOURCES TITLE -->
+            <!-- Resources section header and listing -->
             <Label Text="Recommended Resources"
                    FontSize="{DynamicResource SectionFontSize}"
                    FontAttributes="Bold"

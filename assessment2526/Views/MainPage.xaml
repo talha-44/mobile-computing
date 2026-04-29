@@ -9,7 +9,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="16">
 
-            <!-- HERO -->
+            <!-- HERO - Personalized welcome banner with user context -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#1E3A8A, Dark=#172554}"
@@ -41,7 +41,7 @@
 
             </Border>
 
-            <!-- READINESS SCORE -->
+            <!-- READINESS SCORE - Progress metric with visual indicator -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -72,7 +72,7 @@
 
             </Border>
 
-            <!-- NEXT STEP -->
+            <!-- NEXT STEP - Personalized action recommendation with tap navigation -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -107,7 +107,7 @@
 
             </Border>
 
-            <!-- APP GUIDE -->
+            <!-- APP GUIDE - Contextual information and tips banner -->
             <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#1E293B}"
@@ -186,7 +186,7 @@
 
             </VerticalStackLayout>
 
-            <!-- SNAPSHOT -->
+            <!-- SNAPSHOT - Dashboard stats grid with 2x2 layout (Readiness, Time Left, Top Focus, Main Gap) -->
             <Grid ColumnDefinitions="*,*"
                   RowDefinitions="Auto,Auto"
                   ColumnSpacing="12"
@@ -234,6 +234,7 @@
 
                 </Border>
 
+                <!-- Top Focus card - Tappable recommendation shortcut -->
                 <Border Grid.Row="1"
                         Grid.Column="0"
                         Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
@@ -260,6 +261,7 @@
 
                 </Border>
 
+                <!-- Main Gap card - Tappable skill gap indicator -->
                 <Border Grid.Row="1"
                         Grid.Column="1"
                         Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
@@ -288,7 +290,7 @@
 
             </Grid>
 
-            <!-- SMART SHORTCUTS -->
+            <!-- SMART SHORTCUTS - Quick access cards with tap navigation (CV Summary, Job Match) -->
             <VerticalStackLayout Spacing="12">
 
                 <Label Text="Smart Shortcuts"
@@ -296,6 +298,7 @@
                        FontAttributes="Bold"
                        TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
+                <!-- CV Summary shortcut - Tappable card to open CV Scanner -->
                 <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                         StrokeThickness="1"
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -324,6 +327,7 @@
 
                 </Border>
 
+                <!-- Job Match shortcut - Tappable card showing best match and missing skills -->
                 <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                         StrokeThickness="1"
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
@@ -360,7 +364,7 @@
 
             </VerticalStackLayout>
 
-            <!-- OPTIONAL SETUP -->
+            <!-- OPTIONAL SETUP - Onboarding button, only shown if needed -->
             <Button Text="Start Onboarding"
                     Clicked="OnStartOnboardingClicked"
                     BackgroundColor="{AppThemeBinding Light=#1E3A8A, Dark=#2563EB}"
