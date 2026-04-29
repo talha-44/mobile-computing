@@ -4,175 +4,156 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="Create Account"
-    BackgroundColor="{AppThemeBinding Light=#F7F9FC, Dark=#121212}">
+    BackgroundColor="{AppThemeBinding Light=#F5F7FB, Dark=#121212}">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="18">
 
-            <!-- Header explains why the user is creating an account. -->
-            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+            <!-- HEADER -->
+            <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
-                    BackgroundColor="{AppThemeBinding Light=#34C759, Dark=#1F4D35}"
-                    StrokeShape="RoundRectangle 18"
-                    Padding="18">
+                    BackgroundColor="{AppThemeBinding Light=#1E40AF, Dark=#2563EB}"
+                    StrokeShape="RoundRectangle 20"
+                    Padding="20">
 
                 <VerticalStackLayout Spacing="8">
 
                     <Label Text="📝 Create Account"
                            FontSize="{DynamicResource TitleFontSize}"
                            FontAttributes="Bold"
-                           TextColor="White"
-                           AutomationProperties.Name="Create account page" />
+                           TextColor="White" />
 
-                    <Label Text="Create your account and set up your personalised Career Coach profile."
+                    <Label Text="Create your account and personalise your Career Coach experience."
                            FontSize="{DynamicResource BodyFontSize}"
-                           TextColor="#E9FFF0" />
+                           TextColor="#E0E7FF" />
 
                 </VerticalStackLayout>
 
             </Border>
 
-            <Border Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#3A3A3A}"
+            <!-- FORM -->
+            <Border Stroke="{AppThemeBinding Light=#D6DEE8, Dark=#2F2F2F}"
                     StrokeThickness="1"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                    StrokeShape="RoundRectangle 14"
-                    Padding="15">
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
 
                 <VerticalStackLayout Spacing="12">
 
                     <Label Text="Profile Setup"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource SectionFontSize}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
-                    <Label Text="These details personalise your dashboard, skill tracking, and learning recommendations."
+                    <Label Text="These details personalise your dashboard, learning path and job guidance."
                            FontSize="{DynamicResource BodyFontSize}"
-                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
+                           TextColor="{AppThemeBinding Light=#475569, Dark=#D0D0D0}" />
 
                     <Entry Placeholder="Full name"
                            Text="{Binding FullName}"
-                           ReturnType="Next"
-                           ClearButtonVisibility="WhileEditing"
-                           AutomationProperties.Name="Full name input"
-                           PlaceholderColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
-                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+                           BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#2A2A2A}"
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}"
+                           PlaceholderColor="{AppThemeBinding Light=#64748B, Dark=#A0A0A0}" />
 
                     <Entry Placeholder="Email"
                            Text="{Binding Email}"
                            Keyboard="Email"
-                           ReturnType="Next"
-                           ClearButtonVisibility="WhileEditing"
-                           AutomationProperties.Name="Email address input"
-                           PlaceholderColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
-                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+                           BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#2A2A2A}"
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}"
+                           PlaceholderColor="{AppThemeBinding Light=#64748B, Dark=#A0A0A0}" />
 
                     <Entry Placeholder="Password"
                            Text="{Binding Password}"
                            IsPassword="True"
-                           ReturnType="Next"
-                           ClearButtonVisibility="WhileEditing"
-                           AutomationProperties.Name="Password input"
-                           PlaceholderColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
-                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+                           BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#2A2A2A}"
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}"
+                           PlaceholderColor="{AppThemeBinding Light=#64748B, Dark=#A0A0A0}" />
 
                     <Label Text="Password must be at least 4 characters."
                            FontSize="{DynamicResource BodyFontSize}"
-                           TextColor="{AppThemeBinding Light=#666666, Dark=#BDBDBD}" />
+                           TextColor="{AppThemeBinding Light=#64748B, Dark=#BDBDBD}" />
 
                     <Picker Title="Select study year"
                             ItemsSource="{Binding StudyYears}"
                             SelectedItem="{Binding SelectedStudyYear}"
-                            AutomationProperties.Name="Study year picker"
-                            TitleColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
-                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
-                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+                            BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#2A2A2A}"
+                            TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
                     <Picker Title="Select target role"
                             ItemsSource="{Binding TargetRoles}"
                             SelectedItem="{Binding SelectedTargetRole}"
-                            AutomationProperties.Name="Target career role picker"
-                            TitleColor="{AppThemeBinding Light=#888888, Dark=#AAAAAA}"
-                            TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
-                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#2A2A2A}" />
+                            BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#2A2A2A}"
+                            TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
                     <Label Text="Hours per week for learning"
                            FontAttributes="Bold"
                            FontSize="{DynamicResource BodyFontSize}"
-                           TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                           TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
-                    <Label Text="This helps estimate how long your learning roadmap may take."
-                           FontSize="{DynamicResource BodyFontSize}"
-                           TextColor="{AppThemeBinding Light=#444444, Dark=#D0D0D0}" />
-
-                    <HorizontalStackLayout Spacing="12"
-                                           VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="12">
 
                         <Button Text="-"
                                 WidthRequest="50"
                                 HeightRequest="50"
                                 FontSize="22"
                                 Command="{Binding DecreaseHoursCommand}"
-                                BackgroundColor="#FF9500"
+                                BackgroundColor="{AppThemeBinding Light=#334155, Dark=#475569}"
                                 TextColor="White"
-                                CornerRadius="12"
-                                AutomationProperties.Name="Decrease learning hours" />
+                                CornerRadius="12" />
 
                         <Slider Minimum="1"
                                 Maximum="40"
                                 Value="{Binding HoursPerWeek}"
-                                HeightRequest="40"
-                                HorizontalOptions="FillAndExpand"
-                                AutomationProperties.Name="Learning hours per week slider" />
+                                HorizontalOptions="FillAndExpand" />
 
                         <Button Text="+"
                                 WidthRequest="50"
                                 HeightRequest="50"
                                 FontSize="22"
                                 Command="{Binding IncreaseHoursCommand}"
-                                BackgroundColor="#34C759"
+                                BackgroundColor="{AppThemeBinding Light=#1E40AF, Dark=#2563EB}"
                                 TextColor="White"
-                                CornerRadius="12"
-                                AutomationProperties.Name="Increase learning hours" />
+                                CornerRadius="12" />
 
                         <Label Text="{Binding HoursPerWeek}"
-                               FontSize="{DynamicResource SectionFontSize}"
                                WidthRequest="40"
                                HorizontalTextAlignment="Center"
                                VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}" />
+                               FontSize="{DynamicResource SectionFontSize}"
+                               TextColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}" />
 
                     </HorizontalStackLayout>
 
-                    <Border Stroke="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}"
+                    <!-- ERROR -->
+                    <Border Stroke="{AppThemeBinding Light=#DC2626, Dark=#FCA5A5}"
                             StrokeThickness="1"
                             StrokeShape="RoundRectangle 10"
-                            BackgroundColor="{AppThemeBinding Light=#FFEBEE, Dark=#2A1A1A}"
+                            BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#2A1A1A}"
                             Padding="10"
                             IsVisible="{Binding HasError}">
+
                         <Label Text="{Binding ErrorMessage}"
                                FontSize="{DynamicResource BodyFontSize}"
-                               TextColor="{AppThemeBinding Light=#C62828, Dark=#EF9A9A}"
-                               AutomationProperties.Name="{Binding ErrorMessage}" />
+                               TextColor="{AppThemeBinding Light=#DC2626, Dark=#FCA5A5}" />
+
                     </Border>
 
+                    <!-- BUTTONS -->
                     <Button Text="Create Account"
                             Command="{Binding RegisterCommand}"
-                            BackgroundColor="#007AFF"
+                            BackgroundColor="{AppThemeBinding Light=#1E40AF, Dark=#2563EB}"
                             TextColor="White"
+                            FontAttributes="Bold"
                             CornerRadius="12"
-                            HeightRequest="50"
-                            AutomationProperties.Name="Create account button" />
+                            HeightRequest="50" />
 
                     <Button Text="Back to Login"
                             Clicked="OnBackToLoginClicked"
-                            BackgroundColor="#546E7A"
+                            BackgroundColor="{AppThemeBinding Light=#334155, Dark=#475569}"
                             TextColor="White"
+                            FontAttributes="Bold"
                             CornerRadius="12"
-                            HeightRequest="50"
-                            AutomationProperties.Name="Back to login button" />
+                            HeightRequest="50" />
 
                 </VerticalStackLayout>
 
@@ -180,5 +161,4 @@
 
         </VerticalStackLayout>
     </ScrollView>
-
 </ContentPage>
