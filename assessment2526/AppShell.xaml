@@ -7,14 +7,13 @@
     Title="Career Coach"
     Shell.NavBarHasShadow="False"
     Shell.BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1A1A1A}"
-    Shell.ForegroundColor="{AppThemeBinding Light=#007AFF, Dark=#64B5F6}"
-    Shell.TitleColor="{AppThemeBinding Light=#111111, Dark=#FFFFFF}"
-    Shell.DisabledColor="Gray"
-    Shell.UnselectedColor="{AppThemeBinding Light=#7A7A7A, Dark=#A0A0A0}"
+    Shell.ForegroundColor="{AppThemeBinding Light=#1E40AF, Dark=#93C5FD}"
+    Shell.TitleColor="{AppThemeBinding Light=#111827, Dark=#FFFFFF}"
+    Shell.UnselectedColor="{AppThemeBinding Light=#64748B, Dark=#A0A0A0}"
     Shell.TabBarBackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1A1A1A}"
-    Shell.TabBarForegroundColor="{AppThemeBinding Light=#007AFF, Dark=#64B5F6}"
-    Shell.TabBarTitleColor="{AppThemeBinding Light=#007AFF, Dark=#64B5F6}"
-    Shell.TabBarUnselectedColor="{AppThemeBinding Light=#7A7A7A, Dark=#A0A0A0}">
+    Shell.TabBarForegroundColor="{AppThemeBinding Light=#1E40AF, Dark=#93C5FD}"
+    Shell.TabBarTitleColor="{AppThemeBinding Light=#1E40AF, Dark=#93C5FD}"
+    Shell.TabBarUnselectedColor="{AppThemeBinding Light=#64748B, Dark=#A0A0A0}">
 
     <Shell.ToolbarItems>
         <ToolbarItem Text="Log Out"

@@ -65,9 +65,8 @@
                            FontAttributes="Bold"
                            TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}" />
 
-                    <ProgressBar Progress="{Binding ReadinessProgress}"
-                                 HeightRequest="10"
-                                 ProgressColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}" />
+                    <ProgressBar Progress="{Binding CareerReadinessProgress}"
+                                 HeightRequest="10" />
 
                 </VerticalStackLayout>
 

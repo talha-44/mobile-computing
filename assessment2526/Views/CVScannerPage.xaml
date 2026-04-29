@@ -224,11 +224,11 @@
                                FontSize="{DynamicResource BodyFontSize}"
                                TextColor="{AppThemeBinding Light=#475569, Dark=#D0D0D0}" />
                     </ScrollView>
-
+                    
                 </VerticalStackLayout>
 
             </Border>
 
         </VerticalStackLayout>
     </ScrollView>
-</ContentPage>
+</ContentPage> 

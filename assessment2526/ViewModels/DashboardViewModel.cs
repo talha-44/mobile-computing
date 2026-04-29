@@ -15,6 +15,7 @@ namespace assessment2526.ViewModels
         [ObservableProperty] private string readinessText = "";
 
         [ObservableProperty] private int careerReadinessScore;
+        [ObservableProperty] private double careerReadinessProgress;
         [ObservableProperty] private string careerReadinessText = "";
         [ObservableProperty] private string readinessBadgeText = "";
 
@@ -85,8 +86,7 @@ namespace assessment2526.ViewModels
                 ReadinessText = "No tracked skills yet";
 
                 CareerReadinessScore = hasCvAnalysis ? 20 : 0;
-                CareerReadinessText = $"{CareerReadinessScore}/100";
-                ReadinessBadgeText = GetReadinessBadge(CareerReadinessScore);
+                UpdateCareerReadinessDisplay();
 
                 SkillGapText = "No skill data yet";
                 RecommendationText = hasCvAnalysis ? "Confirm CV skills" : "Scan your CV";
@@ -179,8 +179,7 @@ namespace assessment2526.ViewModels
                 hasJobSearch,
                 BestJobMissingSkillsText);
 
-            CareerReadinessText = $"{CareerReadinessScore}/100";
-            ReadinessBadgeText = GetReadinessBadge(CareerReadinessScore);
+            UpdateCareerReadinessDisplay();
 
             BuildNextStepGuidance(hasCvAnalysis, hasJobSearch, skills);
         }
@@ -196,8 +195,7 @@ namespace assessment2526.ViewModels
             ReadinessText = "No progress yet";
 
             CareerReadinessScore = 0;
-            CareerReadinessText = "0/100";
-            ReadinessBadgeText = "Getting Started";
+            UpdateCareerReadinessDisplay();
 
             SkillGapText = "Profile setup needed";
             RecommendationText = "Create your profile";
@@ -218,6 +216,13 @@ namespace assessment2526.ViewModels
             NextStepReason = "Your target role and study details are needed first.";
 
             AppGuideText = "Create your profile, then scan your CV to begin personalised career guidance.";
+        }
+
+        private void UpdateCareerReadinessDisplay()
+        {
+            CareerReadinessText = $"{CareerReadinessScore}/100";
+            CareerReadinessProgress = CareerReadinessScore / 100.0;
+            ReadinessBadgeText = GetReadinessBadge(CareerReadinessScore);
         }
 
         private void BuildCvSummary(assessment2526.Models.CVAnalysisResult? cv, bool hasCvAnalysis)

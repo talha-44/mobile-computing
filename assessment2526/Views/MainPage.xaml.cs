@@ -22,13 +22,8 @@ public partial class MainPage : ContentPage
     {
         base.OnAppearing();
 
-        // Refresh makes sure the dashboard updates after CV scan, skills, jobs, or settings changes.
+        // Refresh keeps the dashboard updated after CV scan, skill edits, job searches, or settings changes.
         _viewModel.Refresh();
-    }
-
-    private static Task GoToShellTabAsync(string route)
-    {
-        return Shell.Current.GoToAsync($"///{route}");
     }
 
     private async void OnStartOnboardingClicked(object sender, EventArgs e)
@@ -36,19 +31,20 @@ public partial class MainPage : ContentPage
         await Shell.Current.GoToAsync(nameof(OnboardingPage));
     }
 
+    // Quick action buttons open detail routes, so the navbar back button appears.
     private async void OnScanCVClicked(object sender, EventArgs e)
     {
-        await GoToShellTabAsync("CVScannerPage");
+        await Shell.Current.GoToAsync("CVScannerPageDetail");
     }
 
     private async void OnOpenSkillsClicked(object sender, EventArgs e)
     {
-        await GoToShellTabAsync("SkillsPage");
+        await Shell.Current.GoToAsync("SkillsPageDetail");
     }
 
     private async void OnNearbyJobsClicked(object sender, EventArgs e)
     {
-        await GoToShellTabAsync("NearbyJobsPage");
+        await Shell.Current.GoToAsync("NearbyJobsPageDetail");
     }
 
     private async void OnLearningHubClicked(object sender, EventArgs e)
@@ -58,7 +54,7 @@ public partial class MainPage : ContentPage
 
     private async void OnSettingsClicked(object sender, EventArgs e)
     {
-        await GoToShellTabAsync("SettingsPage");
+        await Shell.Current.GoToAsync("SettingsPageDetail");
     }
 
     private async void OnHelpClicked(object sender, EventArgs e)
@@ -72,14 +68,14 @@ public partial class MainPage : ContentPage
 
         if (title.Contains("Scan", StringComparison.OrdinalIgnoreCase))
         {
-            await GoToShellTabAsync("CVScannerPage");
+            await Shell.Current.GoToAsync("CVScannerPageDetail");
             return;
         }
 
         if (title.Contains("Track", StringComparison.OrdinalIgnoreCase) ||
             title.Contains("Rating", StringComparison.OrdinalIgnoreCase))
         {
-            await GoToShellTabAsync("SkillsPage");
+            await Shell.Current.GoToAsync("SkillsPageDetail");
             return;
         }
 
@@ -92,7 +88,7 @@ public partial class MainPage : ContentPage
 
         if (title.Contains("Job", StringComparison.OrdinalIgnoreCase))
         {
-            await GoToShellTabAsync("NearbyJobsPage");
+            await Shell.Current.GoToAsync("NearbyJobsPageDetail");
             return;
         }
 
@@ -106,21 +102,21 @@ public partial class MainPage : ContentPage
 
     private async void OnSkillGapTapped(object sender, TappedEventArgs e)
     {
-        await GoToShellTabAsync("SkillsPage");
+        await Shell.Current.GoToAsync("SkillsPageDetail");
     }
 
     private async void OnCvSummaryTapped(object sender, TappedEventArgs e)
     {
-        await GoToShellTabAsync("CVScannerPage");
+        await Shell.Current.GoToAsync("CVScannerPageDetail");
     }
 
     private async void OnJobMatchTapped(object sender, TappedEventArgs e)
     {
-        await GoToShellTabAsync("NearbyJobsPage");
+        await Shell.Current.GoToAsync("NearbyJobsPageDetail");
     }
 
     private async void OnRoadmapTapped(object sender, TappedEventArgs e)
     {
-        await GoToShellTabAsync("SkillsPage");
+        await Shell.Current.GoToAsync("SkillsPageDetail");
     }
 }
