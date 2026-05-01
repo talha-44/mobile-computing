@@ -1,11 +1,18 @@
-﻿using System.Collections.ObjectModel;
+﻿using assessment2526.Models;
+using assessment2526.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using assessment2526.Models;
-using assessment2526.Services;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Devices.Sensors;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Linq;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace assessment2526.ViewModels
 {
@@ -42,8 +49,23 @@ namespace assessment2526.ViewModels
             try
             {
                 IsBusy = true;
-                StatusText = "Getting your GPS location...";
+                StatusText = "Checking permissions...";
 
+                // 1. Explicitly check and request permissions
+                PermissionStatus status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+                if (status != PermissionStatus.Granted)
+                {
+                    status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+                    if (status != PermissionStatus.Granted)
+                    {
+                        StatusText = "Location permission denied. Please type a city manually.";
+                        return;
+                    }
+                }
+
+                StatusText = "Getting your GPS coordinates...";
+
+                // 2. Get the raw GPS coordinates
                 var request = new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10));
                 var location = await Geolocation.Default.GetLocationAsync(request);
 
@@ -54,9 +76,7 @@ namespace assessment2526.ViewModels
                     var profile = _profileStorageService.LoadProfile();
                     var savedCv = profile?.SavedCvAnalysis;
 
-                    if (savedCv != null &&
-                        !string.IsNullOrWhiteSpace(savedCv.Location) &&
-                        savedCv.Location != "Unknown")
+                    if (savedCv != null && !string.IsNullOrWhiteSpace(savedCv.Location) && savedCv.Location != "Unknown")
                     {
                         CurrentCity = savedCv.Location;
                         StatusText = $"GPS unavailable. Using CV location: {CurrentCity}";
@@ -70,28 +90,66 @@ namespace assessment2526.ViewModels
                 _currentLatitude = location.Latitude;
                 _currentLongitude = location.Longitude;
 
-                var placemarks = await Geocoding.Default.GetPlacemarksAsync(location.Latitude, location.Longitude);
-                var placemark = placemarks?.FirstOrDefault();
+                // 3. SECURE GEOCODING: Using Google Maps API Directly
+                string city = "";
+                try
+                {
+                    // PASTE YOUR NEW REGENERATED API KEY HERE
+                    string apiKey = "";
 
-                var city =
-                    placemark?.Locality ??
-                    placemark?.SubAdminArea ??
-                    placemark?.AdminArea ??
-                    "";
+                    // Always use InvariantCulture for GPS coordinates in URLs so commas don't break the request
+                    string lat = _currentLatitude.ToString(CultureInfo.InvariantCulture);
+                    string lon = _currentLongitude.ToString(CultureInfo.InvariantCulture);
+                    string url = $"https://maps.googleapis.com/maps/api/geocode/json?latlng={lat},{lon}&key={apiKey}";
+
+                    using var client = new HttpClient();
+                    var response = await client.GetStringAsync(url);
+                    using var doc = JsonDocument.Parse(response);
+
+                    var apiStatus = doc.RootElement.GetProperty("status").GetString();
+
+                    if (apiStatus == "OK")
+                    {
+                        var results = doc.RootElement.GetProperty("results");
+                        if (results.GetArrayLength() > 0)
+                        {
+                            var addressComponents = results[0].GetProperty("address_components");
+                            foreach (var component in addressComponents.EnumerateArray())
+                            {
+                                var types = component.GetProperty("types");
+                                foreach (var type in types.EnumerateArray())
+                                {
+                                    string typeString = type.GetString();
+                                    if (typeString == "locality" || typeString == "postal_town")
+                                    {
+                                        city = component.GetProperty("long_name").GetString();
+                                        break;
+                                    }
+                                }
+                                if (!string.IsNullOrWhiteSpace(city)) break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        StatusText = $"Google API Status: {apiStatus}. Enter city manually.";
+                        return;
+                    }
+                }
+                catch (Exception) // Removed 'ex' to prevent variable hiding warnings
+                {
+                    StatusText = $"Coordinates found ({_currentLatitude:F2}, {_currentLongitude:F2}).\nNetwork error. Please type city manually.";
+                    return;
+                }
 
                 if (string.IsNullOrWhiteSpace(city))
                 {
-                    StatusText =
-                        $"Coordinates detected: {_currentLatitude:F5}, {_currentLongitude:F5}\n" +
-                        "City could not be resolved. Enter a city manually.";
+                    StatusText = $"Coordinates detected: {_currentLatitude:F5}, {_currentLongitude:F5}\nCity could not be resolved. Enter a city manually.";
                     return;
                 }
 
                 CurrentCity = city;
-
-                StatusText =
-                    $"Detected location: {CurrentCity}\n" +
-                    $"Latitude: {_currentLatitude:F5}, Longitude: {_currentLongitude:F5}";
+                StatusText = $"Detected location: {CurrentCity}\nLatitude: {_currentLatitude:F5}, Longitude: {_currentLongitude:F5}";
             }
             catch (Exception ex)
             {
@@ -211,17 +269,13 @@ namespace assessment2526.ViewModels
                 {
                     Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(150));
                 }
-                catch
-                {
-                }
+                catch { }
 
                 try
                 {
                     await TextToSpeech.Default.SpeakAsync($"Found {Jobs.Count} jobs near {CurrentCity}");
                 }
-                catch
-                {
-                }
+                catch { }
             }
             catch (Exception ex)
             {
@@ -250,128 +304,89 @@ namespace assessment2526.ViewModels
             {
                 terms.AddRange(new[]
                 {
-                    "machine learning",
-                    "data scientist",
-                    "python developer",
-                    "software engineer",
-                    "software developer",
-                    "graduate developer",
-                    "junior developer",
-                    "data analyst"
+                    "machine learning", "data scientist", "python developer",
+                    "software engineer", "software developer", "graduate developer",
+                    "junior developer", "data analyst"
                 });
             }
             else if (normalized.Contains("machine learning"))
             {
                 terms.AddRange(new[]
                 {
-                    "machine learning",
-                    "data scientist",
-                    "python developer",
-                    "software engineer",
-                    "graduate developer",
-                    "junior developer"
+                    "machine learning", "data scientist", "python developer",
+                    "software engineer", "graduate developer", "junior developer"
                 });
             }
             else if (normalized.Contains("software engineer") || normalized.Contains("software developer"))
             {
                 terms.AddRange(new[]
                 {
-                    "software engineer",
-                    "software developer",
-                    "graduate software engineer",
-                    "graduate developer",
-                    "junior developer",
-                    "application developer"
+                    "software engineer", "software developer", "graduate software engineer",
+                    "graduate developer", "junior developer", "application developer"
                 });
             }
             else if (normalized.Contains("backend"))
             {
                 terms.AddRange(new[]
                 {
-                    "backend developer",
-                    "software developer",
-                    ".net developer",
-                    "c# developer",
-                    "api developer",
-                    "graduate developer"
+                    "backend developer", "software developer", ".net developer",
+                    "c# developer", "api developer", "graduate developer"
                 });
             }
             else if (normalized.Contains("frontend"))
             {
                 terms.AddRange(new[]
                 {
-                    "frontend developer",
-                    "web developer",
-                    "javascript developer",
-                    "react developer",
-                    "graduate developer"
+                    "frontend developer", "web developer", "javascript developer",
+                    "react developer", "graduate developer"
                 });
             }
             else if (normalized.Contains("full stack"))
             {
                 terms.AddRange(new[]
                 {
-                    "full stack developer",
-                    "software developer",
-                    "web developer",
-                    "react developer",
-                    ".net developer",
-                    "graduate developer"
+                    "full stack developer", "software developer", "web developer",
+                    "react developer", ".net developer", "graduate developer"
                 });
             }
             else if (normalized.Contains("data analyst"))
             {
                 terms.AddRange(new[]
                 {
-                    "data analyst",
-                    "junior data analyst",
-                    "graduate data analyst",
-                    "business intelligence",
-                    "sql analyst"
+                    "data analyst", "junior data analyst", "graduate data analyst",
+                    "business intelligence", "sql analyst"
                 });
             }
             else if (normalized.Contains("cyber"))
             {
                 terms.AddRange(new[]
                 {
-                    "cyber security",
-                    "security analyst",
-                    "soc analyst",
-                    "information security",
-                    "graduate cyber security"
+                    "cyber security", "security analyst", "soc analyst",
+                    "information security", "graduate cyber security"
                 });
             }
             else if (normalized.Contains("cloud"))
             {
                 terms.AddRange(new[]
                 {
-                    "cloud engineer",
-                    "devops engineer",
-                    "azure engineer",
-                    "aws engineer",
-                    "infrastructure engineer"
+                    "cloud engineer", "devops engineer", "azure engineer",
+                    "aws engineer", "infrastructure engineer"
                 });
             }
             else if (normalized.Contains("mobile"))
             {
                 terms.AddRange(new[]
                 {
-                    "mobile developer",
-                    "android developer",
-                    "ios developer",
-                    "app developer",
-                    "software developer"
+                    "mobile developer", "android developer", "ios developer",
+                    "app developer", "software developer"
                 });
             }
             else if (normalized.Contains("devops"))
             {
                 terms.AddRange(new[]
                 {
-                    "devops engineer",
-                    "cloud engineer",
-                    "platform engineer",
-                    "infrastructure engineer",
-                    "graduate devops"
+                    "devops engineer", "cloud engineer", "platform engineer",
+                    "infrastructure engineer", "graduate devops"
                 });
             }
             else
@@ -401,12 +416,8 @@ namespace assessment2526.ViewModels
         {
             return new List<string>
             {
-                "software developer",
-                "software engineer",
-                "graduate developer",
-                "junior developer",
-                "data analyst",
-                "python developer"
+                "software developer", "software engineer", "graduate developer",
+                "junior developer", "data analyst", "python developer"
             }
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -416,8 +427,7 @@ namespace assessment2526.ViewModels
         {
             return jobs
                 .Where(j => !string.IsNullOrWhiteSpace(j.Title))
-                .GroupBy(j =>
-                    $"{Safe(j.Title)}|{Safe(j.Company)}|{Safe(j.Location)}")
+                .GroupBy(j => $"{Safe(j.Title)}|{Safe(j.Company)}|{Safe(j.Location)}")
                 .Select(g => g.First())
                 .ToList();
 
@@ -444,9 +454,10 @@ namespace assessment2526.ViewModels
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList() ?? new List<string>();
 
-            var trackedRoleSkills = RoleSkillsService.GetRequiredSkills(TargetRole)
+            // Added null coalescing here to prevent ArgumentNullExceptions just in case
+            var trackedRoleSkills = RoleSkillsService.GetRequiredSkills(TargetRole)?
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
+                .ToList() ?? new List<string>();
 
             var allKnownSkills = detectedSkills
                 .Concat(profileSkills)
